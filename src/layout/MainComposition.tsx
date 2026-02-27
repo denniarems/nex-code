@@ -1,36 +1,48 @@
-import React from 'react';
-import { useVideoConfig } from 'remotion';
-import { ThreeCanvas } from '@remotion/three';
+import React from "react";
+import { Series } from "remotion";
+import { Scene01 } from "../scenes/Scene01";
+import { Scene02 } from "../scenes/Scene02";
+import { Scene03 } from "../scenes/Scene03";
+import { Scene04 } from "../scenes/Scene04";
+
+// Scene durations in frames (at 30fps)
+const SCENE_DURATION = 450; // 15 seconds per scene
 
 export const MainComposition: React.FC = () => {
-  const { width, height } = useVideoConfig();
-
   return (
-    <div style={{ width, height, position: 'relative', backgroundColor: 'black' }}>
-      {/* Bottom layer: 3D Environment */}
-      <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
-        <ThreeCanvas width={width} height={height}>
-          <ambientLight intensity={0.7} />
-          <pointLight position={[10, 10, 10]} intensity={1} />
-          {/* Stub 3D Scene */}
-          <mesh>
-            <boxGeometry args={[1, 1, 1]} />
-            <meshStandardMaterial color="royalblue" />
-          </mesh>
-        </ThreeCanvas>
-      </div>
+    <div
+      style={{
+        width: 1920,
+        height: 1080,
+        position: "relative",
+        backgroundColor: "#000000",
+      }}
+    >
+      {/* Use Series to sequence scenes */}
+      <Series>
+        {/* Scene 01: Cover */}
+        <Series.Sequence durationInFrames={SCENE_DURATION}>
+          <Scene01 startFrame={0} duration={SCENE_DURATION} />
+        </Series.Sequence>
 
-      {/* Top layer: 2D DOM Overlay */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: 10,
-          pointerEvents: 'none',
-        }}
-      >
-        {/* DOM content will go here */}
-      </div>
+        {/* Scene 02: Tagline */}
+        <Series.Sequence durationInFrames={SCENE_DURATION}>
+          <Scene02 startFrame={0} duration={SCENE_DURATION} />
+        </Series.Sequence>
+
+        {/* Scene 03: The Problem */}
+        <Series.Sequence durationInFrames={SCENE_DURATION}>
+          <Scene03 startFrame={0} duration={SCENE_DURATION} />
+        </Series.Sequence>
+
+        {/* Scene 04: Our Solution */}
+        <Series.Sequence durationInFrames={SCENE_DURATION}>
+          <Scene04 startFrame={0} duration={SCENE_DURATION} />
+        </Series.Sequence>
+      </Series>
     </div>
   );
 };
+
+// Export total duration for the video config
+export const VIDEO_DURATION = SCENE_DURATION * 4;
