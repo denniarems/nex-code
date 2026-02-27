@@ -47,31 +47,31 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ARCH-01 | | Pending |
-| ARCH-02 | | Pending |
-| ARCH-03 | | Pending |
-| UTIL-01 | | Pending |
-| UTIL-02 | | Pending |
-| UTIL-03 | | Pending |
-| SCN-01 | | Pending |
-| SCN-02 | | Pending |
-| SCN-03 | | Pending |
-| SCN-04 | | Pending |
-| SCN-05 | | Pending |
-| SCN-06 | | Pending |
-| SCN-07 | | Pending |
-| SCN-08 | | Pending |
-| SCN-09 | | Pending |
-| SCN-10 | | Pending |
-| SCN-11 | | Pending |
-| SCN-12 | | Pending |
-| SCN-13 | | Pending |
-| SCN-14 | | Pending |
+| ARCH-01 | Phase 1 | Pending |
+| ARCH-02 | Phase 1 | Pending |
+| ARCH-03 | Phase 1 | Pending |
+| UTIL-01 | Phase 1 | Pending |
+| UTIL-02 | Phase 1 | Pending |
+| UTIL-03 | Phase 1 | Pending |
+| SCN-01 | Phase 2 | Pending |
+| SCN-02 | Phase 2 | Pending |
+| SCN-03 | Phase 2 | Pending |
+| SCN-04 | Phase 2 | Pending |
+| SCN-05 | Phase 3 | Pending |
+| SCN-06 | Phase 3 | Pending |
+| SCN-07 | Phase 3 | Pending |
+| SCN-08 | Phase 3 | Pending |
+| SCN-09 | Phase 4 | Pending |
+| SCN-10 | Phase 4 | Pending |
+| SCN-11 | Phase 4 | Pending |
+| SCN-12 | Phase 4 | Pending |
+| SCN-13 | Phase 4 | Pending |
+| SCN-14 | Phase 4 | Pending |
 
 **Coverage:**
 - v1 requirements: 20 total
-- Mapped to phases: 0
-- Unmapped: 20 ⚠️
+- Mapped to phases: 20
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-02-28*
