@@ -210,13 +210,19 @@ export const Scene05Background: React.FC = () => {
 
       {/* Decorative particles */}
       {useMemo(() => {
+        // Deterministic pseudo-random function
+        const deterministicRandom = (seed: number): number => {
+          const x = Math.sin(seed * 12.9898) * 43758.5453;
+          return x - Math.floor(x);
+        };
+
         const particles = [];
         for (let i = 0; i < 50; i++) {
           const x = Math.sin(i * 0.5) * 10;
           const y = Math.cos(i * 0.7) * 6;
-          const z = -5 - Math.random() * 10;
-          const size = 0.02 + Math.random() * 0.03;
-          const opacity = 0.3 + Math.random() * 0.4;
+          const z = -5 - deterministicRandom(i) * 10;
+          const size = 0.02 + deterministicRandom(i + 1) * 0.03;
+          const opacity = 0.3 + deterministicRandom(i + 2) * 0.4;
 
           particles.push(
             <mesh key={`particle-${i}`} position={[x, y, z]}>

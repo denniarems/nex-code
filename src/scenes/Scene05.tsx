@@ -1,8 +1,7 @@
 import React from "react";
-import { useCurrentFrame } from "remotion";
+import { useCurrentFrame, interpolate } from "remotion";
 import { Scene05Background } from "./Scene05Background";
 import { TransitionOverlay } from "../components/TransitionOverlay";
-import { useSpringScale } from "../hooks/useDeterministic";
 
 interface Scene05Props {
   startFrame: number;
@@ -116,7 +115,12 @@ export const Scene05: React.FC<Scene05Props> = ({
           }}
         >
           {marketMetrics.map((metric, index) => {
-            const cardScale = useSpringScale(60 + index * 50);
+            const cardScale = interpolate(
+              relativeFrame,
+              [0, 60 + index * 50],
+              [0, 1],
+              { extrapolateRight: "clamp" },
+            );
 
             return (
               <div
