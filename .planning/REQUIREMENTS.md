@@ -6,14 +6,14 @@
 ## v1 Requirements
 
 ### Core Architecture
-- [ ] **ARCH-01**: Implement two-layer architecture (`<ThreeCanvas>` for 3D, DOM layer for text)
-- [ ] **ARCH-02**: Establish global design tokens (Colors, Spacing) and typography (Sora, IBM Plex Mono, Inter)
+- [x] **ARCH-01**: Implement two-layer architecture (`<ThreeCanvas>` for 3D, DOM layer for text)
+- [x] **ARCH-02**: Establish global design tokens (Colors, Spacing) and typography (Sora, IBM Plex Mono, Inter)
 - [ ] **ARCH-03**: Create base `TransitionOverlay` for scene-to-scene transitions
 
 ### Shared Utilities
 - [ ] **UTIL-01**: Implement deterministic R3F hooks (e.g., `useSpring`, `useProgress`, `osc`) using `useCurrentFrame`
 - [ ] **UTIL-02**: Implement 2D UI components (AccentBar, Chip, StatCard, TierCard)
-- [ ] **UTIL-03**: Set up strict `delayRender` and `continueRender` mechanics for asset loading
+- [x] **UTIL-03**: Set up strict `delayRender` and `continueRender` mechanics for asset loading
 
 ### Scene Implementation
 - [ ] **SCN-01**: Build Scene 01 (Cover) with Particle Nebula and Torus Knot
@@ -47,12 +47,12 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ARCH-01 | Phase 1 | Pending |
-| ARCH-02 | Phase 1 | Pending |
+| ARCH-01 | Phase 1 | Complete |
+| ARCH-02 | Phase 1 | Complete |
 | ARCH-03 | Phase 1 | Pending |
 | UTIL-01 | Phase 1 | Pending |
 | UTIL-02 | Phase 1 | Pending |
-| UTIL-03 | Phase 1 | Pending |
+| UTIL-03 | Phase 1 | Complete |
 | SCN-01 | Phase 2 | Pending |
 | SCN-02 | Phase 2 | Pending |
 | SCN-03 | Phase 2 | Pending |

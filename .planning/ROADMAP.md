@@ -57,7 +57,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Shared Architecture | 0/0 | Not started | - |
+| 1. Foundation & Shared Architecture | 1/4 | In Progress|  |
 | 2. Introduction & Problem Framing | 0/0 | Not started | - |
 | 3. Market, Product & Architecture | 0/0 | Not started | - |
 | 4. Business, Strategy & Conclusion | 0/0 | Not started | - |
