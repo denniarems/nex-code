@@ -4,6 +4,7 @@ import { Scene01 } from "../scenes/Scene01";
 import { Scene02 } from "../scenes/Scene02";
 import { Scene03 } from "../scenes/Scene03";
 import { Scene04 } from "../scenes/Scene04";
+import { Scene05 } from "../scenes/Scene05";
 
 // Scene durations in frames (at 30fps)
 const SCENE_DURATION = 450; // 15 seconds per scene
@@ -39,10 +40,15 @@ export const MainComposition: React.FC = () => {
         <Series.Sequence durationInFrames={SCENE_DURATION}>
           <Scene04 startFrame={0} duration={SCENE_DURATION} />
         </Series.Sequence>
+
+        {/* Scene 05: Market Opportunity */}
+        <Series.Sequence durationInFrames={SCENE_DURATION}>
+          <Scene05 startFrame={0} duration={SCENE_DURATION} />
+        </Series.Sequence>
       </Series>
     </div>
   );
 };
 
 // Export total duration for the video config
-export const VIDEO_DURATION = SCENE_DURATION * 4;
+export const VIDEO_DURATION = SCENE_DURATION * 5;
