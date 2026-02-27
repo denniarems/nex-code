@@ -51,7 +51,13 @@
 1. User watching the video sees the core business scenes (5-8) flow sequentially.
 2. Market charts, product tiers, and tech architecture 3D elements render with accurate representation.
 3. Text overlays for these scenes are crisp and perfectly synchronized with the underlying 3D backgrounds.
-   **Plans**: TBD
+   **Plans**:
+
+- [x] 03-01: Implement Scene05 Market Opportunity with 3D bar chart. (2026-02-27)
+- [x] 03-02: Implement Scene06 Pricing Tiers with glassmorphism cards. (2026-02-27)
+- [x] 03-03: Implement Scene07 Model Catalog with glowing spheres. (2026-02-27)
+- [ ] 03-04: Implement Scene08 Architecture Diagram.
+- [ ] 03-05: Assemble Scenes 5-8 and orchestrate within MainComposition.
 
 ### Phase 4: Business, Strategy & Conclusion
 
@@ -69,7 +75,7 @@
 
 | Phase                               | Plans Complete | Status      | Completed  |
 | ----------------------------------- | -------------- | ----------- | ---------- |
-| 1. Foundation & Shared Architecture | 4/4            | Complete    | 2026-02-28 |
+| 1. Foundation & Shared Architecture | 4/4            | Complete    | 2026-02-27 |
 | 2. Introduction & Problem Framing   | 3/3            | Complete    | 2026-02-27 |
-| 3. Market, Product & Architecture   | 0/0            | Not started | -          |
+| 3. Market, Product & Architecture   | 3/5            | In Progress | 2026-02-27 |
 | 4. Business, Strategy & Conclusion  | 0/0            | Not started | -          |
