@@ -31,7 +31,10 @@
 1. User watching the video sees the introductory scenes (1-4) flow sequentially.
 2. Visual transitions smoothly connect the Cover, Tagline, Problem, and Solution scenes using the TransitionOverlay.
 3. 3D geometry (torus knot, shards, icosahedra) renders seamlessly without flickering or non-deterministic motion.
-**Plans**: TBD
+**Plans**:
+- 02-01: Implement 3D backgrounds for Scenes 1 & 2.
+- 02-02: Implement 3D backgrounds for Scenes 3 & 4.
+- 02-03: Assemble Scenes 1-4 and orchestrate within MainComposition.
 
 ### Phase 3: Market, Product & Architecture
 **Goal**: Render the core business and technical explanation scenes.
