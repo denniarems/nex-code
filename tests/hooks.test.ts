@@ -60,7 +60,7 @@ describe('useDeterministic', () => {
       vi.mocked(remotion.useCurrentFrame).mockReturnValue(5);
       vi.mocked(remotion.spring).mockReturnValue(0);
 
-      const result = useSpringScale(10);
+      useSpringScale(10);
       
       expect(remotion.spring).toHaveBeenCalledWith(expect.objectContaining({
         frame: 0, // max(0, 5 - 10)
