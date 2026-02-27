@@ -77,5 +77,5 @@
 | ----------------------------------- | -------------- | ----------- | ---------- |
 | 1. Foundation & Shared Architecture | 4/4            | Complete    | 2026-02-27 |
 | 2. Introduction & Problem Framing   | 3/3            | Complete    | 2026-02-27 |
-| 3. Market, Product & Architecture   | 3/5            | In Progress | 2026-02-27 |
+| 3. Market, Product & Architecture   | 4/5            | In Progress | 2026-02-27 |
 | 4. Business, Strategy & Conclusion  | 0/0            | Not started | -          |
