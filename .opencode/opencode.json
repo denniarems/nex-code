@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "read": {
+      "D:/code/nex-code/.opencode/get-shit-done/*": "allow"
+    },
+    "external_directory": {
+      "D:/code/nex-code/.opencode/get-shit-done/*": "allow"
+    }
+  }
+}
