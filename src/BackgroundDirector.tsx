@@ -5,10 +5,12 @@ import { Scene01Background } from "./scenes/Scene01Background";
 import { Scene02Background } from "./scenes/Scene02Background";
 import { Scene03Background } from "./scenes/Scene03Background";
 import { Scene04Background } from "./scenes/Scene04Background";
-import { Scene05Background } from "./scenes/Scene05Background";
-import { Scene06Background } from "./scenes/Scene06Background";
-import { Scene07Background } from "./scenes/Scene07Background";
-import { Scene08Background } from "./scenes/Scene08Background";
+import { Scene09Background } from "./scenes/Scene09Background";
+import { Scene10Background } from "./scenes/Scene10Background";
+import { Scene11Background } from "./scenes/Scene11Background";
+import { Scene12Background } from "./scenes/Scene12Background";
+import { Scene13Background } from "./scenes/Scene13Background";
+import { Scene14Background } from "./scenes/Scene14Background";
 
 const SCENE_DURATION = 450;
 const TRANSITION_DURATION = 60;
@@ -31,7 +33,7 @@ export const BackgroundDirector: React.FC = () => {
 
   // Determine which scene is active based on frame position.
   // Scenes overlap during transitions, but we always pick the dominant one.
-  const sceneIndex = Math.min(7, Math.max(0, Math.floor(frame / NET_SCENE_OFFSET)));
+  const sceneIndex = Math.min(9, Math.max(0, Math.floor(frame / NET_SCENE_OFFSET)));
 
   return (
     <>
@@ -45,10 +47,12 @@ export const BackgroundDirector: React.FC = () => {
       {sceneIndex === 1 && <Scene02Background />}
       {sceneIndex === 2 && <Scene03Background />}
       {sceneIndex === 3 && <Scene04Background />}
-      {sceneIndex === 4 && <Scene05Background />}
-      {sceneIndex === 5 && <Scene06Background />}
-      {sceneIndex === 6 && <Scene07Background />}
-      {sceneIndex === 7 && <Scene08Background />}
+      {sceneIndex === 4 && <Scene09Background />}
+      {sceneIndex === 5 && <Scene10Background />}
+      {sceneIndex === 6 && <Scene11Background />}
+      {sceneIndex === 7 && <Scene12Background />}
+      {sceneIndex === 8 && <Scene13Background />}
+      {sceneIndex === 9 && <Scene14Background />}
     </>
   );
 };

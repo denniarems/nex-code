@@ -1,6 +1,6 @@
 import React from 'react';
 import { Composition } from "remotion";
-import { MainComposition } from "./layout/MainComposition";
+import { MainComposition, mainCalculateMetadata } from "./layout/MainComposition";
 import { loadBrandFonts } from "./fonts";
 
 // Initialize typography
@@ -16,6 +16,10 @@ export const RemotionRoot: React.FC = () => {
         durationInFrames={8100}
         width={1920}
         height={1080}
+        defaultProps={{
+          sceneDurations: [],
+        }}
+        calculateMetadata={mainCalculateMetadata}
       />
     </>
   );

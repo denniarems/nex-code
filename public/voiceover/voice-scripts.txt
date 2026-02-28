@@ -1,0 +1,45 @@
+NexusAI Investor Pitch — Voiceover Narration Scripts
+=====================================================
+
+SCENE 01 — Cover (8s)
+NexusAI. One API key. Every top AI model. Zero surprise bills. The AI model subscription market is projected to hit 127 billion dollars by 2032, growing at 48 percent annually. Developers are already spending over 200 dollars a month across fragmented tools. We're here to change that.
+
+SCENE 02 — Cinematic Tagline (4s)
+Developers deserve better.
+
+SCENE 03 — The Problem (10s)
+Here's the reality. Developers juggle four to seven separate AI subscriptions, paying over 200 dollars a month across siloed platforms. Pay-per-token pricing creates invoice shock — a single coding session can burn through 50 dollars in API credits. And when a better model drops? Switching is painful, disruptive, and requires rebuilding integrations from scratch.
+
+SCENE 04 — Our Solution (9s)
+NexusAI. One platform. Every top model. Fixed price. A single API key works with Claude Code, Cursor, Cline, and any tool instantly. Flat-rate tiers eliminate token shock. Our curated model catalog includes the best proprietary and open-source models — and when new models drop, they're added to your tier automatically.
+
+SCENE 05 — Market Opportunity (10s)
+The opportunity is massive. The AI developer tools market sits at 4.7 billion today, projected to reach 127 billion by 2032. 86 percent of developers already use multiple AI tools. And in February 2026, Alibaba validated this exact model with their own coding subscription. The timing is perfect.
+
+SCENE 06 — Product Tiers (12s)
+Four tiers. Every developer covered. Lite at 8 dollars for students and hobbyists. Plus at 19 for indie developers. Pro at 60 — our most popular tier — for professionals, with Claude Sonnet, GPT-5, Gemini Pro, and DeepSeek. And Ultra at 200 to 600 dollars for teams and power users, with access to Claude Opus, GPT-5 High, and Grok 4.
+
+SCENE 07 — Model Catalog (9s)
+Our curated catalog spans the best of both worlds. Proprietary models from Anthropic, OpenAI, Google, xAI, and Mistral. Plus elite open-source models — DeepSeek, Llama 4, Qwen, GLM-5, and Kimi K2. All accessible through a single API key. Bring your own key? That's supported too.
+
+SCENE 08 — Tech Architecture (10s)
+Our architecture is built for speed and reliability. Developers connect through any IDE or tool. Our AI gateway handles auth, intelligent routing, semantic caching, and cost metering. Behind it, a hybrid model layer serves both proprietary APIs and self-hosted open-source models. The result? 8 millisecond P95 latency, zero routing fees, and 95 percent cost reduction through semantic caching.
+
+SCENE 09 — Competitive Landscape (10s)
+Let's talk competition. OpenRouter offers 300-plus models but no fixed pricing. AIMLAPI uses prepaid credits with no budget control. Cursor is locked to limited models. NexusAI is the only platform offering curated models, flat-tier pricing, multi-vendor support, bring-your-own-key, and sub-10 millisecond latency — all in one package.
+
+SCENE 10 — Business Model (9s)
+Four revenue streams drive our business. Tier subscriptions make up 70 percent of revenue — predictable, recurring MRR. BYOK premium adds 15 percent through commission on user-supplied API keys. Team and enterprise seats contribute 10 percent. And priority support tiers round it out at 5 percent.
+
+SCENE 11 — Legal Strategy (9s)
+Our three-phase legal strategy eliminates risk. Phase one: launch with 100 percent open-source models. Zero liability. Phase two: introduce bring-your-own-key for proprietary models — users supply their own API keys, legal liability stays with them. Phase three: with proven revenue and user base, we negotiate official reseller agreements with OpenAI, Anthropic, and Google.
+
+SCENE 12 — Future Roadmap (10s)
+Beyond code, we're expanding into image generation with DALL-E, Midjourney, and FLUX. Audio and speech with ElevenLabs and Suno. And video generation with Veo, Sora, and Runway. Each as a premium add-on, unlocking massive new revenue streams starting Q3 2026.
+
+SCENE 13 — The Ask (10s)
+We're raising a 3.5 million dollar seed round. 45 percent goes to engineering and gateway infrastructure. 20 percent to compliance and partner agreements. 20 percent to sales and community growth. And 15 percent for operations and 18 months of runway. Our milestones: public beta Q2, 5,000 paying users by Q3, BYOK and image add-on by Q4, and 25,000 users by Q2 2027.
+
+SCENE 14 — Outro (7s)
+NexusAI. One API key. Every top AI model. Zero surprise bills. Let's build the future of AI development together. Reach us at hello at nexusai dot dev.
+
