@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import { useFrame } from "@react-three/fiber";
 import { Text3D, Center } from "@react-three/drei";
 import * as THREE from "three";
 import { useCurrentFrame } from "remotion";
@@ -14,16 +13,13 @@ export function Scene02Background() {
   const groupRef = useRef<THREE.Group>(null);
   const frame = useCurrentFrame();
 
-  // Gentle floating motion
   const floatY = useOscillator(0.4, 0.15);
   const rotationZ = useOscillator(0.15, 0.05);
 
-  useFrame(() => {
-    if (groupRef.current) {
-      groupRef.current.position.y = floatY;
-      groupRef.current.rotation.z = rotationZ + Math.sin(frame * 0.02) * 0.02;
-    }
-  });
+  if (groupRef.current) {
+    groupRef.current.position.y = floatY;
+    groupRef.current.rotation.z = rotationZ + Math.sin(frame * 0.02) * 0.02;
+  }
 
   // Load font from CDN - using Inter typeface JSON for 3D text
   const fontUrl =

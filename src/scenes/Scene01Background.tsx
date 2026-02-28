@@ -1,5 +1,4 @@
 import { useRef, useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useCurrentFrame } from "remotion";
 import { useOscillator } from "../hooks/useDeterministic";
@@ -17,7 +16,6 @@ function ParticleNebula({ count = 2000 }: ParticleNebulaProps) {
     const scales = new Float32Array(count);
 
     for (let i = 0; i < count; i++) {
-      // Distribute particles in a spherical nebula shape
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       const radius = 3 + Math.random() * 4;
@@ -32,14 +30,11 @@ function ParticleNebula({ count = 2000 }: ParticleNebulaProps) {
     return { positions, scales };
   }, [count]);
 
-  useFrame(() => {
-    if (pointsRef.current) {
-      // Gentle cinematic floating motion driven by frame
-      const time = frame / 30;
-      pointsRef.current.rotation.y = time * 0.05;
-      pointsRef.current.rotation.x = Math.sin(time * 0.1) * 0.1;
-    }
-  });
+  if (pointsRef.current) {
+    const time = frame / 30;
+    pointsRef.current.rotation.y = time * 0.05;
+    pointsRef.current.rotation.x = Math.sin(time * 0.1) * 0.1;
+  }
 
   return (
     <points ref={pointsRef}>
@@ -67,16 +62,13 @@ function TorusKnotHero({ position = [0, 0, 0] }: TorusKnotHeroProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const frame = useCurrentFrame();
 
-  // Use oscillator for deterministic rotation
   const rotationY = useOscillator(0.3, 0.5);
   const rotationX = useOscillator(0.2, 0.3);
 
-  useFrame(() => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y = rotationY + frame * 0.01;
-      meshRef.current.rotation.x = rotationX + frame * 0.005;
-    }
-  });
+  if (meshRef.current) {
+    meshRef.current.rotation.y = rotationY + frame * 0.01;
+    meshRef.current.rotation.x = rotationX + frame * 0.005;
+  }
 
   return (
     <mesh ref={meshRef} position={position}>
