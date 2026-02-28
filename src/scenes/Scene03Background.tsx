@@ -1,88 +1,81 @@
 import { useCurrentFrame } from "remotion";
 import { useMemo } from "react";
-import * as THREE from "three";
+import { PerspectiveCamera, MeshTransmissionMaterial } from "@react-three/drei";
 
-const SHARD_COUNT = 80;
-const FIELD_SIZE = 15;
+const CRYSTAL_COUNT = 7;
+const ORBIT_RADIUS = 3;
+const ORBIT_SPEED = 0.4;
 
-// Deterministic pseudo-random function for consistent shard placement
 const deterministicRandom = (seed: number): number => {
   const x = Math.sin(seed * 12.9898) * 43758.5453;
   return x - Math.floor(x);
 };
 
-// Create shard geometry and material for a single shard
-const Shard: React.FC<{ index: number; frame: number }> = ({
+interface CrystalProps {
+  index: number;
+  frame: number;
+  isCenter?: boolean;
+}
+
+const Crystal: React.FC<CrystalProps> = ({
   index,
   frame,
+  isCenter = false,
 }) => {
-  // Video config - used for scene dimensions
-
   // PERF-EXEMPT
-  const { position, rotation, scale, geometry } = useMemo(() => {
-    const seed = index * 7.31;
-
-    // Random position in 3D field
-    const px = (deterministicRandom(seed) - 0.5) * FIELD_SIZE * 2;
-    const py = (deterministicRandom(seed + 1) - 0.5) * FIELD_SIZE;
-    const pz = (deterministicRandom(seed + 2) - 0.5) * FIELD_SIZE * 2 - 5;
-
-    // Random rotation
-    const rx = deterministicRandom(seed + 3) * Math.PI * 2;
-    const ry = deterministicRandom(seed + 4) * Math.PI * 2;
-    const rz = deterministicRandom(seed + 5) * Math.PI * 2;
-
-    // Random scale - varying sizes for fragmented look
-    const baseScale = 0.15 + deterministicRandom(seed + 6) * 0.35;
-
-    // Choose between tetrahedron and box for variety
-    const isTetrahedron = deterministicRandom(seed + 7) > 0.5;
-    const geo = isTetrahedron
-      ? new THREE.TetrahedronGeometry(baseScale)
-      : new THREE.BoxGeometry(
-          baseScale * 0.8,
-          baseScale * 0.8,
-          baseScale * 0.6,
-        );
+  const { position, rotationSpeed, scale, orbitOffset } = useMemo(() => {
+    const seed = index * 3.14;
+    const baseScale = isCenter ? 1.8 : 0.6 + deterministicRandom(seed) * 0.6;
+    const offset = deterministicRandom(seed + 1) * Math.PI * 2;
+    const rotSpeed = 0.3 + deterministicRandom(seed + 2) * 0.4;
 
     return {
-      position: [px, py, pz] as [number, number, number],
-      rotation: [rx, ry, rz] as [number, number, number],
+      position: [0, 0, -8] as [number, number, number],
+      rotationSpeed: rotSpeed,
       scale: baseScale,
-      geometry: geo,
+      orbitOffset: offset,
     };
-  }, [index]);
-
-  // Slow cinematic drift animation
-  const driftOffset = index * 0.1;
+  }, [index, isCenter]);
 
   const time = frame / 30;
-  const driftX = Math.sin(time * 0.3 + driftOffset) * 0.5;
-  const driftY = Math.cos(time * 0.2 + driftOffset) * 0.3;
-  const driftZ = Math.sin(time * 0.15 + driftOffset) * 0.4;
-  const animatedPosition: [number, number, number] = [
-    position[0] + driftX,
-    position[1] + driftY,
-    position[2] + driftZ,
-  ];
 
-  // Subtle rotation animation
-  const animatedRotation: [number, number, number] = [
-    rotation[0] + time * 0.05 * ((index % 3) + 1),
-    rotation[1] + time * 0.03 * ((index % 5) + 1),
-    rotation[2] + time * 0.02 * ((index % 4) + 1),
-  ];
+  let animatedPosition: [number, number, number];
+  if (isCenter) {
+    const floatY = Math.sin(time * 0.5) * 0.3;
+    const floatZ = Math.cos(time * 0.3) * 0.2;
+    animatedPosition = [position[0], position[1] + floatY, position[2] + floatZ];
+  } else {
+    const angle = time * ORBIT_SPEED + orbitOffset;
+    const orbitX = Math.cos(angle) * ORBIT_RADIUS;
+    const orbitY = Math.sin(angle * 0.7) * ORBIT_RADIUS * 0.4;
+    const orbitZ = Math.sin(angle) * ORBIT_RADIUS * 0.5 - 6;
+    animatedPosition = [position[0] + orbitX, position[1] + orbitY, orbitZ];
+  }
 
-  // Matte material - slightly less reflective to emphasize tension
-  // Using a blue-gray tone consistent with brand
+  const rot = time * rotationSpeed;
+  const animatedRotation: [number, number, number] = [rot * 0.5, rot, rot * 0.3];
+
   return (
     <mesh position={animatedPosition} rotation={animatedRotation} scale={scale}>
-      <primitive object={geometry} attach="geometry" />
-      <meshStandardMaterial
-        color="#4a6fa5"
-        roughness={0.7}
-        metalness={0.1}
-        flatShading={true}
+      <icosahedronGeometry args={[1, 0]} />
+      <MeshTransmissionMaterial
+        backside
+        samples={4}
+        thickness={0.5}
+        chromaticAberration={0.1}
+        anisotropy={0.3}
+        distortion={0.2}
+        distortionScale={0.3}
+        temporalDistortion={0.1}
+        iridescence={0.8}
+        iridescenceIOR={1}
+        iridescenceThicknessRange={[0, 1400]}
+        transmission={0.95}
+        roughness={0.05}
+        ior={1.5}
+        color="#aaddff"
+        attenuationDistance={0.5}
+        attenuationColor="#4488cc"
       />
     </mesh>
   );
@@ -90,23 +83,25 @@ const Shard: React.FC<{ index: number; frame: number }> = ({
 
 export const Scene03Background: React.FC = () => {
   const frame = useCurrentFrame();
-
-  // Generate shard indices (inlined as it is trivial)
-  const shardIndices = Array.from({ length: SHARD_COUNT }, (_, i) => i);
+  const crystalIndices = Array.from({ length: CRYSTAL_COUNT }, (_, i) => i);
 
   return (
     <group>
-      {/* Fog for atmosphere - blue/cyan brand-consistent color */}
-      <fog attach="fog" args={["#0a1628", 5, 25]} />
+      <PerspectiveCamera makeDefault position={[0, 0, 10]} fov={45} />
+      <fog attach="fog" args={["#0a1628", 10, 35]} />
 
-      {/* Lighting */}
-      <ambientLight intensity={0.3} color={0x88aacc} />
-      <directionalLight position={[5, 8, 5]} intensity={0.6} color={0xaaddff} />
-      <pointLight position={[-5, 3, 0]} intensity={0.3} color={0x66aadd} />
+      {/* Calm, unified lighting */}
+      <ambientLight intensity={0.4} color={0xffffff} />
+      <directionalLight position={[5, 10, 8]} intensity={1.0} color={0xffffff} />
+      <pointLight position={[0, 5, 0]} intensity={0.8} color={0x88ccff} />
+      <pointLight position={[-5, -3, -5]} intensity={0.4} color={0x4488aa} />
 
-      {/* Fragmented shards field */}
-      {shardIndices.map((index) => (
-        <Shard key={index} index={index} frame={frame} />
+      {/* Center hero crystal */}
+      <Crystal index={0} frame={frame} isCenter={true} />
+
+      {/* Orbiting crystals — connected/unified aesthetic */}
+      {crystalIndices.slice(1).map((index) => (
+        <Crystal key={index + 1} index={index + 1} frame={frame} />
       ))}
     </group>
   );

@@ -8,15 +8,14 @@ interface Scene04Props {
   duration?: number;
 }
 
-// Scene 4: Our Solution - Focus on NexusAI brand with crystalline icosahedra
+// Scene 4: Market Validation — Alibaba Cloud proof-of-concept
 export const Scene04: React.FC<Scene04Props> = ({
   startFrame = 0,
-  duration = 450, // 15 seconds at 30fps
+  duration = 450,
 }) => {
   const frame = useCurrentFrame();
   const relativeFrame = frame - startFrame;
 
-  // Early return if not in scene timeframe
   if (relativeFrame < 0 || relativeFrame > duration + 30) {
     return null;
   }
@@ -24,19 +23,25 @@ export const Scene04: React.FC<Scene04Props> = ({
   const sceneEndFrame = startFrame + duration;
   const transitionStartFrame = sceneEndFrame - 30;
 
-  // Solution highlights
-  const highlights = [
+  const titleScale = useSpringScale(20);
+  const subtitleScale = useSpringScale(50);
+  const card1Scale = useSpringScale(90);
+  const card2Scale = useSpringScale(120);
+  const bodyScale = useSpringScale(160);
+
+  const plans = [
     {
-      title: "Unified Intelligence",
-      description: "Single source of truth for all your data",
+      name: "Lite",
+      price: "$10",
+      features: ["Basic coding models", "Standard rate limits", "Community support"],
+      color: "#f59e0b",
     },
     {
-      title: "Real-time Insights",
-      description: "Instant analysis when you need it",
-    },
-    {
-      title: "Infinite Scale",
-      description: "Built to grow with your ambitions",
+      name: "Pro",
+      price: "$50",
+      features: ["Top-tier open-source models", "Higher rate limits", "Priority support", "Advanced tools"],
+      color: "#f97316",
+      highlight: true,
     },
   ];
 
@@ -49,10 +54,9 @@ export const Scene04: React.FC<Scene04Props> = ({
         backgroundColor: "transparent",
       }}
     >
-      {/* Layer 1: 3D Background – handled by BackgroundDirector */}
       <div style={{ position: "absolute", inset: 0, zIndex: 0 }} />
 
-      {/* Layer 2: DOM Overlay */}
+      {/* DOM Overlay */}
       <div
         style={{
           position: "absolute",
@@ -66,7 +70,24 @@ export const Scene04: React.FC<Scene04Props> = ({
           padding: "0 120px",
         }}
       >
-        {/* Section Title */}
+        {/* Section Label */}
+        <div
+          style={{
+            fontFamily: "IBM Plex Mono, monospace",
+            fontSize: 16,
+            fontWeight: 500,
+            color: "#f59e0b",
+            letterSpacing: "0.12em",
+            textTransform: "uppercase",
+            marginBottom: 12,
+            transform: `scale(${titleScale})`,
+            opacity: titleScale > 0.1 ? 1 : 0,
+          }}
+        >
+          Alibaba Cloud — Feb 2026
+        </div>
+
+        {/* Title */}
         <h2
           style={{
             fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
@@ -75,104 +96,140 @@ export const Scene04: React.FC<Scene04Props> = ({
             color: "#ffffff",
             letterSpacing: "-0.02em",
             margin: 0,
-            marginBottom: 24,
+            marginBottom: 16,
             textAlign: "center",
+            transform: `scale(${titleScale})`,
+            opacity: titleScale > 0.1 ? 1 : 0,
           }}
         >
-          Our <span style={{ color: "#00d4ff" }}>Solution</span>
+          Market <span style={{ color: "#f59e0b" }}>Validation</span>
         </h2>
 
-        {/* NexusAI Brand emphasis */}
+        {/* Subtitle */}
         <p
           style={{
             fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-            fontSize: 36,
+            fontSize: 26,
             fontWeight: 300,
-            color: "rgba(255, 255, 255, 0.9)",
+            color: "rgba(255, 255, 255, 0.8)",
             margin: 0,
-            marginBottom: 64,
+            marginBottom: 48,
             textAlign: "center",
+            maxWidth: 900,
+            transform: `scale(${subtitleScale})`,
+            opacity: subtitleScale > 0.1 ? 1 : 0,
           }}
         >
-          Introducing <strong style={{ color: "#00d4ff" }}>NexusAI</strong> —
-          Your intelligent partner in growth
+          The "Ultimate Coding Plan" proves developers actively want structured,
+          multi-model subscriptions
         </p>
 
-        {/* Solution Highlights */}
+        {/* Pricing Cards */}
         <div
           style={{
             display: "flex",
-            gap: 32,
+            gap: 48,
             justifyContent: "center",
-            flexWrap: "wrap",
+            marginBottom: 40,
           }}
         >
-          {highlights.map((highlight, index) => {
-            const cardScale = useSpringScale(30 + index * 40);
-
+          {plans.map((plan, index) => {
+            const scale = index === 0 ? card1Scale : card2Scale;
             return (
               <div
-                key={index}
+                key={plan.name}
                 style={{
-                  width: 380,
-                  padding: "36px 28px",
-                  backgroundColor: "rgba(0, 50, 80, 0.6)",
-                  borderRadius: 16,
-                  border: "1px solid rgba(0, 212, 255, 0.3)",
+                  width: 360,
+                  padding: "36px 32px",
+                  backgroundColor: plan.highlight
+                    ? `rgba(245, 158, 11, 0.08)`
+                    : "rgba(20, 15, 10, 0.7)",
+                  borderRadius: 20,
+                  border: `1px solid ${plan.color}${plan.highlight ? "60" : "30"}`,
                   backdropFilter: "blur(10px)",
-                  transform: `scale(${cardScale})`,
-                  opacity: cardScale > 0.1 ? 1 : 0,
-                  boxShadow: "0 20px 60px rgba(0, 0, 0, 0.3)",
+                  transform: `scale(${scale})`,
+                  opacity: scale > 0.1 ? 1 : 0,
+                  boxShadow: plan.highlight
+                    ? `0 0 50px ${plan.color}30, 0 20px 60px rgba(0, 0, 0, 0.4)`
+                    : "0 20px 60px rgba(0, 0, 0, 0.3)",
+                  textAlign: "center",
                 }}
               >
+                {/* Plan Name */}
                 <div
                   style={{
-                    width: 56,
-                    height: 56,
-                    borderRadius: 12,
-                    backgroundColor: "rgba(0, 212, 255, 0.2)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    marginBottom: 24,
-                    fontSize: 28,
-                    color: "#00d4ff",
-                  }}
-                >
-                  ✦
-                </div>
-                <h3
-                  style={{
-                    fontFamily:
-                      "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-                    fontSize: 26,
+                    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+                    fontSize: 22,
                     fontWeight: 600,
-                    color: "#ffffff",
-                    margin: "0 0 12px 0",
+                    color: plan.color,
+                    marginBottom: 8,
                   }}
                 >
-                  {highlight.title}
-                </h3>
-                <p
+                  {plan.name}
+                </div>
+
+                {/* Price */}
+                <div
                   style={{
-                    fontFamily:
-                      "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-                    fontSize: 17,
-                    fontWeight: 400,
-                    color: "rgba(255, 255, 255, 0.75)",
-                    margin: 0,
-                    lineHeight: 1.5,
+                    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+                    fontSize: 56,
+                    fontWeight: 800,
+                    color: "#ffffff",
+                    textShadow: `0 0 30px ${plan.color}50`,
+                    marginBottom: 4,
                   }}
                 >
-                  {highlight.description}
-                </p>
+                  {plan.price}
+                </div>
+                <div
+                  style={{
+                    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+                    fontSize: 16,
+                    color: "rgba(255, 255, 255, 0.5)",
+                    marginBottom: 24,
+                  }}
+                >
+                  /month
+                </div>
+
+                {/* Features */}
+                {plan.features.map((feature) => (
+                  <div
+                    key={feature}
+                    style={{
+                      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+                      fontSize: 15,
+                      color: "rgba(255, 255, 255, 0.75)",
+                      marginBottom: 8,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    ✓ {feature}
+                  </div>
+                ))}
               </div>
             );
           })}
         </div>
+
+        {/* Proof Text */}
+        <p
+          style={{
+            fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+            fontSize: 20,
+            fontWeight: 400,
+            color: "rgba(255, 255, 255, 0.65)",
+            textAlign: "center",
+            maxWidth: 700,
+            lineHeight: 1.5,
+            transform: `scale(${bodyScale})`,
+            opacity: bodyScale > 0.1 ? 1 : 0,
+          }}
+        >
+          Successful execution serving as a powerful proof-of-concept with a clear value ladder
+        </p>
       </div>
 
-      {/* Transition to next scene */}
       <TransitionOverlay
         startFrame={transitionStartFrame}
         endFrame={sceneEndFrame}

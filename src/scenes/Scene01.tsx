@@ -1,5 +1,5 @@
 import React from "react";
-import { useCurrentFrame } from "remotion";
+import { useCurrentFrame, interpolate } from "remotion";
 import { TransitionOverlay } from "../components/TransitionOverlay";
 import { useSpringScale } from "../hooks/useDeterministic";
 
@@ -8,26 +8,35 @@ interface Scene01Props {
   duration?: number;
 }
 
-// Scene 1: Cover - Discovery with Torus Knot emerging from nebula
+// Scene 1: Market Opportunity & The Hook
 export const Scene01: React.FC<Scene01Props> = ({
   startFrame = 0,
-  duration = 450, // 15 seconds at 30fps
+  duration = 450,
 }) => {
   const frame = useCurrentFrame();
   const relativeFrame = frame - startFrame;
 
-  // Spring animations for UI elements
-  const titleScale = useSpringScale(30);
-  const subtitleScale = useSpringScale(60);
-  const taglineScale = useSpringScale(90);
+  // Spring animations for staggered entry
+  const titleScale = useSpringScale(20);
+  const subtitleScale = useSpringScale(50);
+  const stat1Scale = useSpringScale(80);
+  const stat2Scale = useSpringScale(110);
+  const stat3Scale = useSpringScale(140);
 
-  // Early return if not in scene timeframe
   if (relativeFrame < 0 || relativeFrame > duration + 30) {
     return null;
   }
 
   const sceneEndFrame = startFrame + duration;
-  const transitionStartFrame = sceneEndFrame - 30; // 1 second transition
+  const transitionStartFrame = sceneEndFrame - 30;
+
+  // Animate the dollar value counter
+  const counterValue = interpolate(
+    relativeFrame,
+    [60, 160],
+    [0, 127],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
 
   return (
     <div
@@ -38,11 +47,9 @@ export const Scene01: React.FC<Scene01Props> = ({
         backgroundColor: "transparent",
       }}
     >
-      {/* Layer 1: 3D Background */}
-      {/* Handled centrally by BackgroundDirector in MainComposition */}
       <div style={{ position: "absolute", inset: 0, zIndex: 0 }} />
 
-      {/* Layer 2: DOM Overlay */}
+      {/* DOM Overlay */}
       <div
         style={{
           position: "absolute",
@@ -53,59 +60,118 @@ export const Scene01: React.FC<Scene01Props> = ({
           flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
+          padding: "0 120px",
         }}
       >
-        {/* Main Title */}
+        {/* Section Label */}
+        <div
+          style={{
+            fontFamily: "IBM Plex Mono, monospace",
+            fontSize: 18,
+            fontWeight: 500,
+            color: "#00d4ff",
+            letterSpacing: "0.15em",
+            textTransform: "uppercase",
+            marginBottom: 16,
+            transform: `scale(${titleScale})`,
+            opacity: titleScale > 0.1 ? 1 : 0,
+          }}
+        >
+          Market Opportunity
+        </div>
+
+        {/* Hero Number */}
         <h1
           style={{
             fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-            fontSize: 120,
-            fontWeight: 700,
+            fontSize: 140,
+            fontWeight: 800,
             color: "#ffffff",
-            letterSpacing: "-0.02em",
+            letterSpacing: "-0.03em",
             margin: 0,
-            transform: `scale(${titleScale})`,
-            opacity: titleScale > 0.1 ? 1 : 0,
-            textShadow: "0 0 60px rgba(0, 212, 255, 0.5)",
+            transform: `scale(${subtitleScale})`,
+            opacity: subtitleScale > 0.1 ? 1 : 0,
+            textShadow: "0 0 80px rgba(0, 212, 255, 0.4)",
+            lineHeight: 1,
           }}
         >
-          NexusAI
+          ${Math.round(counterValue)}B
         </h1>
 
         {/* Subtitle */}
         <p
           style={{
             fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-            fontSize: 36,
-            fontWeight: 400,
-            color: "#00d4ff",
-            letterSpacing: "0.1em",
-            marginTop: 24,
+            fontSize: 28,
+            fontWeight: 300,
+            color: "rgba(255, 255, 255, 0.8)",
+            marginTop: 16,
+            marginBottom: 64,
             transform: `scale(${subtitleScale})`,
             opacity: subtitleScale > 0.1 ? 1 : 0,
-            textTransform: "uppercase",
+            textAlign: "center",
           }}
         >
-          Intelligent Solutions for Tomorrow
+          AI Coding Assistant Market by 2030–2032
         </p>
 
-        {/* Tagline */}
-        <p
+        {/* Stat Cards */}
+        <div
           style={{
-            fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-            fontSize: 24,
-            fontWeight: 300,
-            color: "rgba(255, 255, 255, 0.7)",
-            marginTop: 48,
-            transform: `scale(${taglineScale})`,
-            opacity: taglineScale > 0.1 ? 1 : 0,
+            display: "flex",
+            gap: 40,
+            justifyContent: "center",
           }}
         >
-          Redefining the boundaries of artificial intelligence
-        </p>
+          {[
+            { label: "Low Estimate", value: "$14.62B", scale: stat1Scale, color: "#00d4ff" },
+            { label: "High Estimate", value: "$127B", scale: stat2Scale, color: "#00ffcc" },
+            { label: "CAGR", value: "Up to 48%", scale: stat3Scale, color: "#7c3aed" },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              style={{
+                width: 300,
+                padding: "28px 24px",
+                backgroundColor: "rgba(0, 20, 40, 0.7)",
+                borderRadius: 16,
+                border: `1px solid ${stat.color}40`,
+                backdropFilter: "blur(10px)",
+                transform: `scale(${stat.scale})`,
+                opacity: stat.scale > 0.1 ? 1 : 0,
+                boxShadow: `0 20px 60px rgba(0, 0, 0, 0.4), 0 0 40px ${stat.color}15`,
+                textAlign: "center",
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: "IBM Plex Mono, monospace",
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: stat.color,
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  marginBottom: 8,
+                }}
+              >
+                {stat.label}
+              </div>
+              <div
+                style={{
+                  fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+                  fontSize: 44,
+                  fontWeight: 700,
+                  color: "#ffffff",
+                  textShadow: `0 0 30px ${stat.color}50`,
+                }}
+              >
+                {stat.value}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
-      {/* Transition to next scene */}
       <TransitionOverlay
         startFrame={transitionStartFrame}
         endFrame={sceneEndFrame}

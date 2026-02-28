@@ -41,7 +41,7 @@ export const MainComposition: React.FC = () => {
       {/* 2D DOM Overlay Sequence (Z-Index 10) */}
       <div style={{ position: "absolute", inset: 0, zIndex: 10 }}>
         <TransitionSeries>
-        {/* Scene 01: Cover */}
+        {/* Scene 01: Market Opportunity & The Hook */}
         <TransitionSeries.Sequence durationInFrames={SCENE_DURATION}>
           <Scene01 startFrame={0} duration={SCENE_DURATION} />
         </TransitionSeries.Sequence>
@@ -52,7 +52,7 @@ export const MainComposition: React.FC = () => {
           timing={linearTiming({ durationInFrames: TRANSITION_DURATION })}
         />
 
-        {/* Scene 02: Tagline */}
+        {/* Scene 02: The Core Problem */}
         <TransitionSeries.Sequence durationInFrames={SCENE_DURATION}>
           <Scene02 startFrame={0} duration={SCENE_DURATION} />
         </TransitionSeries.Sequence>
@@ -63,7 +63,7 @@ export const MainComposition: React.FC = () => {
           timing={linearTiming({ durationInFrames: TRANSITION_DURATION })}
         />
 
-        {/* Scene 03: The Problem */}
+        {/* Scene 03: Our Solution */}
         <TransitionSeries.Sequence durationInFrames={SCENE_DURATION}>
           <Scene03 startFrame={0} duration={SCENE_DURATION} />
         </TransitionSeries.Sequence>
@@ -74,7 +74,7 @@ export const MainComposition: React.FC = () => {
           timing={linearTiming({ durationInFrames: TRANSITION_DURATION })}
         />
 
-        {/* Scene 04: Our Solution */}
+        {/* Scene 04: Market Validation */}
         <TransitionSeries.Sequence durationInFrames={SCENE_DURATION}>
           <Scene04 startFrame={0} duration={SCENE_DURATION} />
         </TransitionSeries.Sequence>
@@ -85,7 +85,7 @@ export const MainComposition: React.FC = () => {
           timing={linearTiming({ durationInFrames: TRANSITION_DURATION })}
         />
 
-        {/* Scene 05: Market Opportunity */}
+        {/* Scene 05: Competitive Advantage */}
         <TransitionSeries.Sequence durationInFrames={SCENE_DURATION}>
           <Scene05 startFrame={0} duration={SCENE_DURATION} />
         </TransitionSeries.Sequence>
@@ -96,7 +96,7 @@ export const MainComposition: React.FC = () => {
           timing={linearTiming({ durationInFrames: TRANSITION_DURATION })}
         />
 
-        {/* Scene 06: Pricing Tiers */}
+        {/* Scene 06: Mitigating Legal Risks */}
         <TransitionSeries.Sequence durationInFrames={SCENE_DURATION}>
           <Scene06 startFrame={0} duration={SCENE_DURATION} />
         </TransitionSeries.Sequence>
@@ -107,7 +107,7 @@ export const MainComposition: React.FC = () => {
           timing={linearTiming({ durationInFrames: TRANSITION_DURATION })}
         />
 
-        {/* Scene 07: Model Catalog */}
+        {/* Scene 07: Implementation Roadmap */}
         <TransitionSeries.Sequence durationInFrames={SCENE_DURATION}>
           <Scene07 startFrame={0} duration={SCENE_DURATION} />
         </TransitionSeries.Sequence>
@@ -118,7 +118,7 @@ export const MainComposition: React.FC = () => {
           timing={linearTiming({ durationInFrames: TRANSITION_DURATION })}
         />
 
-        {/* Scene 08: Architecture Diagram */}
+        {/* Scene 08: The Ask / Outro */}
         <TransitionSeries.Sequence durationInFrames={SCENE_DURATION}>
           <Scene08 startFrame={0} duration={SCENE_DURATION} />
         </TransitionSeries.Sequence>

@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { useCurrentFrame, random } from "remotion";
+import { useCurrentFrame, random, interpolate } from "remotion";
 
 export const Scene06Background: React.FC = () => {
   const frame = useCurrentFrame();
@@ -19,6 +19,17 @@ export const Scene06Background: React.FC = () => {
   const rotationY = frame * 0.02;
   const rotationX = Math.sin(frame * 0.1) * 0.05;
 
+  // Color transition from red (warning) to green (safe) over time
+  const greenProgress = interpolate(frame, [0, 200, 300], [0, 0, 1], {
+    extrapolateRight: "clamp",
+  });
+
+  // Interpolate particle color from warm red to green
+  const r = Math.round(100 + (74 - 100) * greenProgress);
+  const g = Math.round(200 + (222 - 200) * greenProgress);
+  const b = Math.round(255 + (128 - 255) * greenProgress);
+  const particleColor = `rgb(${r}, ${g}, ${b})`;
+
   return (
     <>
       {/* Ambient light */}
@@ -27,7 +38,7 @@ export const Scene06Background: React.FC = () => {
       {/* Subtle directional light */}
       <directionalLight position={[5, 5, 5]} intensity={0.5} color="#ffffff" />
 
-      {/* Floating particles with rotation */}
+      {/* Floating particles with rotation — transition to green */}
       <group rotation={[rotationX, rotationY, 0]}>
         <points>
           <bufferGeometry>
@@ -38,7 +49,7 @@ export const Scene06Background: React.FC = () => {
           </bufferGeometry>
           <pointsMaterial
             size={0.05}
-            color="#64c8ff"
+            color={particleColor}
             transparent
             opacity={0.6}
             sizeAttenuation
@@ -46,8 +57,7 @@ export const Scene06Background: React.FC = () => {
         </points>
       </group>
 
-      {/* Subtle gradient fog effect */}
-      <fog attach="fog" args={["#0a0a0f", 5, 25]} />
+      <fog attach="fog" args={["#0a0f0a", 5, 25]} />
     </>
   );
 };

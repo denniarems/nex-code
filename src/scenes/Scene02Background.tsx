@@ -1,88 +1,103 @@
-import { useRef } from "react";
-import { Text3D, Center } from "@react-three/drei";
-import * as THREE from "three";
 import { useCurrentFrame } from "remotion";
-import { useOscillator } from "../hooks/useDeterministic";
+import { useMemo } from "react";
+import * as THREE from "three";
 
-/**
- * Scene 02 Background - 3D Text with depth
- * Features the tagline with 3D text geometry for emphasis
- */
+const SHARD_COUNT = 60;
+const FIELD_SIZE = 12;
 
-export function Scene02Background() {
-  const groupRef = useRef<THREE.Group>(null);
-  const frame = useCurrentFrame();
+const deterministicRandom = (seed: number): number => {
+  const x = Math.sin(seed * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+};
 
-  const floatY = useOscillator(0.4, 0.15);
-  const rotationZ = useOscillator(0.15, 0.05);
+const Shard: React.FC<{ index: number; frame: number }> = ({
+  index,
+  frame,
+}) => {
+  // PERF-EXEMPT
+  const { position, rotation, scale, geometry } = useMemo(() => {
+    const seed = index * 7.31;
 
-  if (groupRef.current) {
-    groupRef.current.position.y = floatY;
-    groupRef.current.rotation.z = rotationZ + Math.sin(frame * 0.02) * 0.02;
-  }
+    const px = (deterministicRandom(seed) - 0.5) * FIELD_SIZE * 2;
+    const py = (deterministicRandom(seed + 1) - 0.5) * FIELD_SIZE;
+    const pz = (deterministicRandom(seed + 2) - 0.5) * FIELD_SIZE * 2 - 5;
 
-  // Load font from CDN - using Inter typeface JSON for 3D text
-  const fontUrl =
-    "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/fonts/helvetiker_regular.typeface.json";
+    const rx = deterministicRandom(seed + 3) * Math.PI * 2;
+    const ry = deterministicRandom(seed + 4) * Math.PI * 2;
+    const rz = deterministicRandom(seed + 5) * Math.PI * 2;
+
+    const baseScale = 0.15 + deterministicRandom(seed + 6) * 0.35;
+
+    const isTetrahedron = deterministicRandom(seed + 7) > 0.5;
+    const geo = isTetrahedron
+      ? new THREE.TetrahedronGeometry(baseScale)
+      : new THREE.BoxGeometry(
+          baseScale * 0.8,
+          baseScale * 0.8,
+          baseScale * 0.6,
+        );
+
+    return {
+      position: [px, py, pz] as [number, number, number],
+      rotation: [rx, ry, rz] as [number, number, number],
+      scale: baseScale,
+      geometry: geo,
+    };
+  }, [index]);
+
+  const driftOffset = index * 0.1;
+  const time = frame / 30;
+  const driftX = Math.sin(time * 0.3 + driftOffset) * 0.5;
+  const driftY = Math.cos(time * 0.2 + driftOffset) * 0.3;
+  const driftZ = Math.sin(time * 0.15 + driftOffset) * 0.4;
+  const animatedPosition: [number, number, number] = [
+    position[0] + driftX,
+    position[1] + driftY,
+    position[2] + driftZ,
+  ];
+
+  const animatedRotation: [number, number, number] = [
+    rotation[0] + time * 0.05 * ((index % 3) + 1),
+    rotation[1] + time * 0.03 * ((index % 5) + 1),
+    rotation[2] + time * 0.02 * ((index % 4) + 1),
+  ];
+
+  // Red/orange tones for frustration
+  const colorSeed = deterministicRandom(index * 3.7);
+  const color = colorSeed > 0.5 ? "#cc4444" : "#aa5533";
 
   return (
-    <group ref={groupRef}>
-      <Center position={[0, 0, 0]}>
-        <Text3D
-          font={fontUrl}
-          size={1.5}
-          height={0.4}
-          curveSegments={12}
-          bevelEnabled
-          bevelThickness={0.03}
-          bevelSize={0.02}
-          bevelOffset={0}
-          bevelSegments={5}
-        >
-          NexusAI
-          <meshPhysicalMaterial
-            color="#00d4ff"
-            metalness={0.3}
-            roughness={0.2}
-            emissive="#003366"
-            emissiveIntensity={0.15}
-            transparent
-            opacity={0.95}
-          />
-        </Text3D>
-      </Center>
+    <mesh position={animatedPosition} rotation={animatedRotation} scale={scale}>
+      <primitive object={geometry} attach="geometry" />
+      <meshStandardMaterial
+        color={color}
+        roughness={0.7}
+        metalness={0.1}
+        flatShading={true}
+      />
+    </mesh>
+  );
+};
 
-      {/* Secondary text line */}
-      <Center position={[0, -1.5, 0]}>
-        <Text3D
-          font={fontUrl}
-          size={0.6}
-          height={0.15}
-          curveSegments={12}
-          bevelEnabled
-          bevelThickness={0.02}
-          bevelSize={0.01}
-          bevelOffset={0}
-          bevelSegments={3}
-        >
-          The Future of AI
-          <meshPhysicalMaterial
-            color="#00aaff"
-            metalness={0.2}
-            roughness={0.3}
-            emissive="#002244"
-            emissiveIntensity={0.1}
-            transparent
-            opacity={0.85}
-          />
-        </Text3D>
-      </Center>
+export const Scene02Background: React.FC = () => {
+  const frame = useCurrentFrame();
 
-      {/* Ambient lighting */}
-      <ambientLight intensity={0.4} />
-      <directionalLight position={[5, 5, 5]} intensity={1} color="#ffffff" />
-      <pointLight position={[-5, 3, 2]} intensity={0.8} color="#00ffff" />
-      <pointLight position={[3, -3, 4]} intensity={0.5} color="#0066ff" />
+  const shardIndices = Array.from({ length: SHARD_COUNT }, (_, i) => i);
+
+  return (
+    <group>
+      {/* Dark warm fog for tension */}
+      <fog attach="fog" args={["#1a0e0e", 5, 25]} />
+
+      {/* Lighting — warm reds */}
+      <ambientLight intensity={0.3} color={0xcc8888} />
+      <directionalLight position={[5, 8, 5]} intensity={0.6} color={0xffaaaa} />
+      <pointLight position={[-5, 3, 0]} intensity={0.3} color={0xff6644} />
+
+      {/* Chaotic fragmented shards */}
+      {shardIndices.map((index) => (
+        <Shard key={index} index={index} frame={frame} />
+      ))}
     </group>
   );
-}
+};

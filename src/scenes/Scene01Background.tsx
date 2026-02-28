@@ -45,7 +45,7 @@ function ParticleNebula({ count = 2000 }: ParticleNebulaProps) {
       </bufferGeometry>
       <pointsMaterial
         size={0.05}
-        color="#00d4ff"
+        color="#00ffcc"
         transparent
         opacity={0.8}
         sizeAttenuation
@@ -75,13 +75,13 @@ function TorusKnotHero({ position = [0, 0, 0] }: TorusKnotHeroProps) {
     <mesh ref={meshRef} position={position}>
       <torusKnotGeometry args={[1, 0.29, 128, 32]} />
       <meshPhysicalMaterial
-        color="#00ffff"
+        color="#00ffcc"
         transmission={1}
         roughness={0.1}
         thickness={0.5}
         metalness={0.1}
-        emissive="#0044aa"
-        emissiveIntensity={0.2}
+        emissive="#006644"
+        emissiveIntensity={0.25}
         transparent
         opacity={0.9}
       />
@@ -92,15 +92,15 @@ function TorusKnotHero({ position = [0, 0, 0] }: TorusKnotHeroProps) {
 export function Scene01Background() {
   return (
     <group>
-      {/* Particle Nebula */}
+      {/* Particle Nebula — green/cyan for growth momentum */}
       <ParticleNebula count={2500} />
 
       {/* Hero Torus Knot */}
       <TorusKnotHero position={[0, 0, -2]} />
 
-      {/* Ambient lighting */}
+      {/* Lighting */}
       <ambientLight intensity={0.3} />
-      <pointLight position={[10, 10, 10]} intensity={1} color="#00ffff" />
+      <pointLight position={[10, 10, 10]} intensity={1} color="#00ffcc" />
       <pointLight position={[-10, -10, -10]} intensity={0.5} color="#0066ff" />
     </group>
   );

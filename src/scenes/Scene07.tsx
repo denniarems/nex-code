@@ -1,21 +1,21 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { TransitionOverlay } from "../components/TransitionOverlay";
+import { useSpringScale } from "../hooks/useDeterministic";
 
 interface Scene07Props {
   startFrame: number;
   duration?: number;
 }
 
-// Scene 7: Model Catalog - Two glowing spheres representing different models
+// Scene 7: Implementation Roadmap — 3-phase timeline
 export const Scene07: React.FC<Scene07Props> = ({
   startFrame = 0,
-  duration = 450, // 15 seconds at 30fps
+  duration = 450,
 }) => {
   const frame = useCurrentFrame();
   const relativeFrame = frame - startFrame;
 
-  // Early return if not in scene timeframe
   if (relativeFrame < 0 || relativeFrame > duration + 30) {
     return null;
   }
@@ -23,17 +23,33 @@ export const Scene07: React.FC<Scene07Props> = ({
   const sceneEndFrame = startFrame + duration;
   const transitionStartFrame = sceneEndFrame - 30;
 
-  // Model catalog items
-  const models = [
+  const titleScale = useSpringScale(20);
+  const subtitleScale = useSpringScale(50);
+
+  const phases = [
     {
-      name: "GPT-4o",
-      description: "Flagship multimodal model",
-      accent: "#00d4ff", // Cyan
+      phase: "Phase 1",
+      title: "Open-Source Launch",
+      description:
+        "Core open-source subscription targeting developers. Mid-tier pricing at $20–$50/month with LiteLLM gateway.",
+      color: "#00d4ff",
+      icon: "🚀",
     },
     {
-      name: "Claude 3.5",
-      description: "Advanced reasoning & analysis",
-      accent: "#ff6b35", // Orange
+      phase: "Phase 2",
+      title: "BYOK Integration",
+      description:
+        "\"Bring Your Own Key\" for proprietary models like GPT-4 and Claude. Monetized via small admin fee, legally insulated.",
+      color: "#4ade80",
+      icon: "🔑",
+    },
+    {
+      phase: "Phase 3",
+      title: "Official Partnerships",
+      description:
+        "Leverage loyal user base to negotiate official reseller agreements with proprietary providers from strength.",
+      color: "#f59e0b",
+      icon: "🤝",
     },
   ];
 
@@ -46,10 +62,9 @@ export const Scene07: React.FC<Scene07Props> = ({
         backgroundColor: "transparent",
       }}
     >
-      {/* Layer 1: 3D Background – handled by BackgroundDirector */}
       <div style={{ position: "absolute", inset: 0, zIndex: 0 }} />
 
-      {/* Layer 2: DOM Overlay */}
+      {/* DOM Overlay */}
       <div
         style={{
           position: "absolute",
@@ -60,10 +75,10 @@ export const Scene07: React.FC<Scene07Props> = ({
           flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
-          padding: "0 120px",
+          padding: "0 100px",
         }}
       >
-        {/* Section Title */}
+        {/* Title */}
         <h2
           style={{
             fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
@@ -72,117 +87,176 @@ export const Scene07: React.FC<Scene07Props> = ({
             color: "#ffffff",
             letterSpacing: "-0.02em",
             margin: 0,
-            marginBottom: 24,
+            marginBottom: 12,
             textAlign: "center",
+            transform: `scale(${titleScale})`,
+            opacity: titleScale > 0.1 ? 1 : 0,
           }}
         >
-          Model <span style={{ color: "#00d4ff" }}>Catalog</span>
+          Implementation <span style={{ color: "#00d4ff" }}>Roadmap</span>
         </h2>
 
         {/* Subtitle */}
         <p
           style={{
             fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-            fontSize: 36,
+            fontSize: 22,
             fontWeight: 300,
-            color: "rgba(255, 255, 255, 0.9)",
+            color: "rgba(255, 255, 255, 0.7)",
             margin: 0,
-            marginBottom: 80,
+            marginBottom: 56,
             textAlign: "center",
+            transform: `scale(${subtitleScale})`,
+            opacity: subtitleScale > 0.1 ? 1 : 0,
           }}
         >
-          Industry-leading AI models,{" "}
-          <strong style={{ color: "#00d4ff" }}>unified</strong> in one platform
+          Foundation: AI Gateway powered by LiteLLM — fast, cost-effective
         </p>
 
-        {/* Model Cards */}
+        {/* Timeline Cards */}
         <div
           style={{
             display: "flex",
-            gap: 64,
+            gap: 32,
             justifyContent: "center",
-            flexWrap: "wrap",
+            alignItems: "stretch",
           }}
         >
-          {models.map((model, index) => (
-            <div
-              key={index}
-              style={{
-                width: 420,
-                padding: "40px 32px",
-                backgroundColor: "rgba(0, 20, 40, 0.7)",
-                borderRadius: 20,
-                border: `1px solid ${model.accent}40`,
-                backdropFilter: "blur(20px)",
-                boxShadow: `0 0 60px ${model.accent}20, 0 20px 60px rgba(0, 0, 0, 0.4)`,
-                textAlign: "center",
-              }}
-            >
-              {/* Model Icon/Indicator */}
+          {phases.map((phase, index) => {
+            const cardScale = useSpringScale(70 + index * 50);
+            return (
               <div
+                key={phase.phase}
                 style={{
-                  width: 80,
-                  height: 80,
-                  borderRadius: "50%",
-                  background: `linear-gradient(135deg, ${model.accent}40, ${model.accent}10)`,
-                  border: `2px solid ${model.accent}`,
+                  width: 380,
+                  padding: "32px 28px",
+                  backgroundColor: `rgba(0, 20, 40, 0.7)`,
+                  borderRadius: 16,
+                  border: `1px solid ${phase.color}35`,
+                  backdropFilter: "blur(10px)",
+                  transform: `scale(${cardScale})`,
+                  opacity: cardScale > 0.1 ? 1 : 0,
+                  boxShadow: `0 20px 60px rgba(0, 0, 0, 0.3), 0 0 40px ${phase.color}10`,
                   display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  margin: "0 auto 28px auto",
-                  boxShadow: `0 0 30px ${model.accent}40`,
+                  flexDirection: "column",
+                  position: "relative",
                 }}
               >
-                <span style={{ fontSize: 32, color: model.accent }}>⚡</span>
+                {/* Phase Badge */}
+                <div
+                  style={{
+                    fontFamily: "IBM Plex Mono, monospace",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: phase.color,
+                    letterSpacing: "0.1em",
+                    textTransform: "uppercase",
+                    marginBottom: 12,
+                  }}
+                >
+                  {phase.phase}
+                </div>
+
+                {/* Icon */}
+                <div style={{ fontSize: 32, marginBottom: 12 }}>
+                  {phase.icon}
+                </div>
+
+                {/* Card Title */}
+                <h3
+                  style={{
+                    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+                    fontSize: 24,
+                    fontWeight: 600,
+                    color: "#ffffff",
+                    margin: "0 0 12px 0",
+                  }}
+                >
+                  {phase.title}
+                </h3>
+
+                {/* Description */}
+                <p
+                  style={{
+                    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+                    fontSize: 15,
+                    fontWeight: 400,
+                    color: "rgba(255, 255, 255, 0.7)",
+                    margin: 0,
+                    lineHeight: 1.6,
+                    flex: 1,
+                  }}
+                >
+                  {phase.description}
+                </p>
+
+                {/* Accent bottom bar */}
+                <div
+                  style={{
+                    marginTop: 20,
+                    height: 3,
+                    width: 50,
+                    backgroundColor: phase.color,
+                    borderRadius: 2,
+                  }}
+                />
               </div>
+            );
+          })}
+        </div>
 
-              {/* Model Name */}
-              <h3
-                style={{
-                  fontFamily:
-                    "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-                  fontSize: 32,
-                  fontWeight: 600,
-                  color: "#ffffff",
-                  margin: "0 0 12px 0",
-                }}
-              >
-                {model.name}
-              </h3>
-
-              {/* Model Description */}
-              <p
-                style={{
-                  fontFamily:
-                    "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-                  fontSize: 18,
-                  fontWeight: 400,
-                  color: "rgba(255, 255, 255, 0.7)",
-                  margin: 0,
-                  lineHeight: 1.5,
-                }}
-              >
-                {model.description}
-              </p>
-
-              {/* Accent indicator */}
+        {/* Connecting arrows between cards */}
+        <div
+          style={{
+            display: "flex",
+            gap: 0,
+            justifyContent: "center",
+            marginTop: -260,
+            pointerEvents: "none",
+            position: "relative",
+            width: "100%",
+          }}
+        >
+          {[0, 1].map((i) => {
+            const arrowScale = useSpringScale(150 + i * 40);
+            return (
               <div
+                key={i}
                 style={{
-                  marginTop: 24,
-                  height: 3,
-                  width: 60,
-                  backgroundColor: model.accent,
-                  borderRadius: 2,
-                  marginLeft: "auto",
-                  marginRight: "auto",
+                  width: 380 + 32,
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  alignItems: "center",
+                  opacity: arrowScale > 0.1 ? arrowScale * 0.5 : 0,
                 }}
-              />
-            </div>
-          ))}
+              >
+                <div
+                  style={{
+                    width: 32,
+                    height: 2,
+                    backgroundColor: "rgba(255, 255, 255, 0.2)",
+                    position: "relative",
+                  }}
+                >
+                  <div
+                    style={{
+                      position: "absolute",
+                      right: -6,
+                      top: -4,
+                      width: 0,
+                      height: 0,
+                      borderTop: "5px solid transparent",
+                      borderBottom: "5px solid transparent",
+                      borderLeft: "8px solid rgba(255, 255, 255, 0.3)",
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Transition to next scene */}
       <TransitionOverlay
         startFrame={transitionStartFrame}
         endFrame={sceneEndFrame}

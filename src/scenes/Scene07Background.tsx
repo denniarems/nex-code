@@ -2,11 +2,8 @@ import { useCurrentFrame } from "remotion";
 import { useState } from "react";
 import { MeshTransmissionMaterial } from "@react-three/drei";
 
-// Brand colors for spheres
-const SPHERE_COLORS = {
-  cyan: "#00d4ff",
-  orange: "#ff6b35",
-};
+// Three phase colors: cyan → green → gold
+const SPHERE_COLORS = ["#00d4ff", "#4ade80", "#f59e0b"];
 
 interface GlowingSphereProps {
   index: number;
@@ -23,39 +20,34 @@ const GlowingSphere: React.FC<GlowingSphereProps> = ({
   size,
   position,
 }) => {
-  // Deterministic pseudo-random function
   const deterministicRandom = (seed: number): number => {
     const x = Math.sin(seed * 12.9898) * 43758.5453;
     return x - Math.floor(x);
   };
 
-  // Animation parameters based on index
   const [{ rotationSpeed, floatAmplitude, floatSpeed }] = useState(() => {
     const seed = index * 7.13;
     return {
       rotationSpeed: 0.2 + deterministicRandom(seed) * 0.3,
-      floatAmplitude: 0.2 + deterministicRandom(seed + 1) * 0.2,
+      floatAmplitude: 0.15 + deterministicRandom(seed + 1) * 0.15,
       floatSpeed: 0.4 + deterministicRandom(seed + 2) * 0.3,
     };
   });
 
-  // Animated position with floating motion
   const time = frame / 30;
   const floatY = Math.sin(time * floatSpeed) * floatAmplitude;
   const floatX = Math.cos(time * floatSpeed * 0.7) * floatAmplitude * 0.5;
   const animatedPosition: [number, number, number] = [
-    position[0] + floatX, 
-    position[1] + floatY, 
-    position[2]
+    position[0] + floatX,
+    position[1] + floatY,
+    position[2],
   ];
 
-  // Rotation animation
   const rot = time * rotationSpeed;
   const animatedRotation: [number, number, number] = [rot * 0.5, rot, rot * 0.3];
 
   return (
     <group position={animatedPosition}>
-      {/* Main glowing sphere */}
       <mesh rotation={animatedRotation} scale={size}>
         <sphereGeometry args={[1, 64, 64]} />
         <MeshTransmissionMaterial
@@ -79,7 +71,7 @@ const GlowingSphere: React.FC<GlowingSphereProps> = ({
         />
       </mesh>
 
-      {/* Inner glow sphere */}
+      {/* Inner glow */}
       <mesh scale={size * 0.7}>
         <sphereGeometry args={[1, 32, 32]} />
         <meshStandardMaterial
@@ -97,56 +89,43 @@ const GlowingSphere: React.FC<GlowingSphereProps> = ({
 export const Scene07Background: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // Sphere configuration
+  // Three spheres for three phases
   const [spheres] = useState(() => [
     {
       index: 0,
-      color: SPHERE_COLORS.cyan,
-      size: 2.2,
-      position: [-3, 0, -8] as [number, number, number],
+      color: SPHERE_COLORS[0],
+      size: 1.8,
+      position: [-4, 0, -8] as [number, number, number],
     },
     {
       index: 1,
-      color: SPHERE_COLORS.orange,
-      size: 1.8,
-      position: [3, 0.5, -10] as [number, number, number],
+      color: SPHERE_COLORS[1],
+      size: 1.6,
+      position: [0, 0.5, -10] as [number, number, number],
+    },
+    {
+      index: 2,
+      color: SPHERE_COLORS[2],
+      size: 1.4,
+      position: [4, -0.3, -9] as [number, number, number],
     },
   ]);
 
   return (
     <group>
-      {/* Fog for depth */}
       <fog attach="fog" args={["#0a1628", 8, 30]} />
 
-      {/* Ambient lighting */}
       <ambientLight intensity={0.3} color={0xffffff} />
+      <directionalLight position={[5, 10, 8]} intensity={0.8} color={0xffffff} />
 
-      {/* Main directional light */}
-      <directionalLight
-        position={[5, 10, 8]}
-        intensity={0.8}
-        color={0xffffff}
-      />
+      {/* Colored point lights for each sphere */}
+      <pointLight position={[-4, 0, -5]} intensity={1.0} color={SPHERE_COLORS[0]} distance={15} />
+      <pointLight position={[0, 0.5, -7]} intensity={0.8} color={SPHERE_COLORS[1]} distance={15} />
+      <pointLight position={[4, -0.3, -6]} intensity={0.8} color={SPHERE_COLORS[2]} distance={15} />
 
-      {/* Colored point lights for sphere glow enhancement */}
-      <pointLight
-        position={[-3, 0, -5]}
-        intensity={1.2}
-        color={SPHERE_COLORS.cyan}
-        distance={15}
-      />
-      <pointLight
-        position={[3, 0.5, -7]}
-        intensity={1.0}
-        color={SPHERE_COLORS.orange}
-        distance={15}
-      />
-
-      {/* Subtle fill lights */}
       <pointLight position={[0, 5, 0]} intensity={0.4} color={0x88aacc} />
       <pointLight position={[-5, -3, -5]} intensity={0.3} color={0x446688} />
 
-      {/* Render spheres */}
       {spheres.map((sphere) => (
         <GlowingSphere
           key={sphere.index}
