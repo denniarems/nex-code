@@ -1,6 +1,6 @@
 import { useRef, useMemo } from "react";
 import * as THREE from "three";
-import { useCurrentFrame } from "remotion";
+import { useCurrentFrame, random } from "remotion";
 import { useOscillator } from "../hooks/useDeterministic";
 
 interface ParticleNebulaProps {
@@ -11,20 +11,21 @@ function ParticleNebula({ count = 2000 }: ParticleNebulaProps) {
   const pointsRef = useRef<THREE.Points>(null);
   const frame = useCurrentFrame();
 
+  // PERF-EXEMPT
   const { positions, scales } = useMemo(() => {
     const positions = new Float32Array(count * 3);
     const scales = new Float32Array(count);
 
     for (let i = 0; i < count; i++) {
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      const radius = 3 + Math.random() * 4;
+      const theta = random(`t-${i}`) * Math.PI * 2;
+      const phi = Math.acos(2 * random(`p-${i}`) - 1);
+      const radius = 3 + random(`r-${i}`) * 4;
 
       positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
       positions[i * 3 + 2] = radius * Math.cos(phi);
 
-      scales[i] = 0.02 + Math.random() * 0.04;
+      scales[i] = 0.02 + random(`s-${i}`) * 0.04;
     }
 
     return { positions, scales };

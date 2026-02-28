@@ -1,7 +1,5 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { ThreeCanvas } from "@remotion/three";
-import { Scene06Background } from "./Scene06Background";
 import { TransitionOverlay } from "../components/TransitionOverlay";
 import { TierCarousel } from "../components/TierCarousel";
 
@@ -32,15 +30,12 @@ export const Scene06: React.FC<Scene06Props> = ({
         width: 1920,
         height: 1080,
         position: "relative",
-        backgroundColor: "#0a0a0f",
+        backgroundColor: "transparent",
       }}
     >
       {/* Layer 1: 3D Background */}
-      <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
-        <ThreeCanvas width={1920} height={1080} linear>
-          <Scene06Background />
-        </ThreeCanvas>
-      </div>
+      {/* Handled centrally by BackgroundDirector in MainComposition */}
+      <div style={{ position: "absolute", inset: 0, zIndex: 0 }} />
 
       {/* Layer 2: DOM Overlay - Tier Carousel */}
       <div

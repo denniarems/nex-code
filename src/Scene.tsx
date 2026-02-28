@@ -1,6 +1,6 @@
 import { ThreeCanvas } from "@remotion/three";
 import { zColor } from "@remotion/zod-types";
-import React, { useMemo } from "react";
+import React from "react";
 import { AbsoluteFill, useVideoConfig } from "remotion";
 import { z } from "zod";
 import { MediabunnyMetadata } from "./helpers/get-media-metadata";
@@ -34,15 +34,8 @@ export const Scene: React.FC<
     throw new Error("Video source is not available");
   }
 
-  const aspectRatio = useMemo(
-    () => mediaMetadata.dimensions.width / mediaMetadata.dimensions.height,
-    [mediaMetadata.dimensions.width, mediaMetadata.dimensions.height],
-  );
-
-  const layout = useMemo(
-    () => getPhoneLayout(aspectRatio, baseScale),
-    [aspectRatio, baseScale],
-  );
+  const aspectRatio = mediaMetadata.dimensions.width / mediaMetadata.dimensions.height;
+  const layout = getPhoneLayout(aspectRatio, baseScale);
 
   return (
     <AbsoluteFill style={container}>

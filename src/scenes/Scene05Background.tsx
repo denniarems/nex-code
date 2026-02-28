@@ -1,7 +1,6 @@
-import { ThreeCanvas } from "@remotion/three";
-import { useCurrentFrame, useVideoConfig, interpolate } from "remotion";
+import { useCurrentFrame, interpolate } from "remotion";
 import { useMemo } from "react";
-import { Html } from "@react-three/drei";
+import { PerspectiveCamera } from "@react-three/drei";
 
 interface BarProps {
   position: [number, number, number];
@@ -99,46 +98,64 @@ const GridFloor: React.FC<GridFloorProps> = ({ frame }) => {
   );
 };
 
+const deterministicRandom = (seed: number): number => {
+  const x = Math.sin(seed * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+};
+
 export const Scene05Background: React.FC = () => {
   const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
 
   // Bar configuration
-  const bars = useMemo(
-    () => [
-      {
-        label: "TAM",
-        value: "$2.4T",
-        height: 5,
-        color: "#00d4ff",
-        position: [-3, -2, -8] as [number, number, number],
-      },
-      {
-        label: "SAM",
-        value: "$480B",
-        height: 3.2,
-        color: "#00ffff",
-        position: [0, -2, -8] as [number, number, number],
-      },
-      {
-        label: "SOM",
-        value: "$48B",
-        height: 1.5,
-        color: "#0088ff",
-        position: [3, -2, -8] as [number, number, number],
-      },
-    ],
-    [],
-  );
+  // PERF-EXEMPT
+  const bars = useMemo(() => [
+    {
+      label: "TAM",
+      value: "$2.4T",
+      height: 5,
+      color: "#00d4ff",
+      position: [-3, -2, -8] as [number, number, number],
+    },
+    {
+      label: "SAM",
+      value: "$480B",
+      height: 3.2,
+      color: "#00ffff",
+      position: [0, -2, -8] as [number, number, number],
+    },
+    {
+      label: "SOM",
+      value: "$48B",
+      height: 1.5,
+      color: "#0088ff",
+      position: [3, -2, -8] as [number, number, number],
+    },
+  ], []);
+
+  // Decorative particles
+  // PERF-EXEMPT
+  const particles = useMemo(() => {
+    const list = [];
+    for (let i = 0; i < 50; i++) {
+      const x = Math.sin(i * 0.5) * 10;
+      const y = Math.cos(i * 0.7) * 6;
+      const z = -5 - deterministicRandom(i) * 10;
+      const size = 0.02 + deterministicRandom(i + 1) * 0.03;
+      const opacity = 0.3 + deterministicRandom(i + 2) * 0.4;
+
+      list.push(
+        <mesh key={`particle-${i}`} position={[x, y, z]}>
+          <sphereGeometry args={[size, 8, 8]} />
+          <meshBasicMaterial color="#00d4ff" transparent opacity={opacity} />
+        </mesh>,
+      );
+    }
+    return list;
+  }, []);
 
   return (
-    <ThreeCanvas
-      linear
-      width={width}
-      height={height}
-      style={{ background: "#0a1628" }}
-      camera={{ position: [0, 0, 8], fov: 50 }}
-    >
+    <group>
+      <PerspectiveCamera makeDefault position={[0, 0, 8]} fov={50} />
       {/* Fog for depth */}
       <fog attach="fog" args={["#0a1628", 10, 30]} />
 
@@ -164,79 +181,13 @@ export const Scene05Background: React.FC = () => {
         />
       ))}
 
-      {/* Floating labels above bars */}
-      {bars.map((bar, index) => {
-        const labelDelay = 80 + index * 25;
-        const showLabel = frame > labelDelay;
-        const opacity = interpolate(
-          Math.max(0, frame - labelDelay),
-          [0, 20],
-          [0, 1],
-          { extrapolateRight: "clamp" },
-        );
-
-        if (!showLabel && opacity < 0.1) return null;
-
-        return (
-          <group
-            key={`label-${bar.label}`}
-            position={[
-              bar.position[0],
-              bar.position[1] + bar.height + 0.8,
-              bar.position[2],
-            ]}
-          >
-            <Html center style={{ pointerEvents: "none" }}>
-              <div
-                style={{
-                  fontFamily: "Inter, sans-serif",
-                  fontSize: 24,
-                  fontWeight: 600,
-                  color: bar.color,
-                  textShadow: `0 0 15px ${bar.color}`,
-                  whiteSpace: "nowrap",
-                  opacity,
-                }}
-              >
-                {bar.value}
-              </div>
-            </Html>
-          </group>
-        );
-      })}
+      {/* Floating labels above bars used to be here, but was moved to Scene05.tsx */}
 
       {/* Grid floor */}
       <GridFloor frame={frame} />
 
       {/* Decorative particles */}
-      {useMemo(() => {
-        // Deterministic pseudo-random function
-        const deterministicRandom = (seed: number): number => {
-          const x = Math.sin(seed * 12.9898) * 43758.5453;
-          return x - Math.floor(x);
-        };
-
-        const particles = [];
-        for (let i = 0; i < 50; i++) {
-          const x = Math.sin(i * 0.5) * 10;
-          const y = Math.cos(i * 0.7) * 6;
-          const z = -5 - deterministicRandom(i) * 10;
-          const size = 0.02 + deterministicRandom(i + 1) * 0.03;
-          const opacity = 0.3 + deterministicRandom(i + 2) * 0.4;
-
-          particles.push(
-            <mesh key={`particle-${i}`} position={[x, y, z]}>
-              <sphereGeometry args={[size, 8, 8]} />
-              <meshBasicMaterial
-                color="#00d4ff"
-                transparent
-                opacity={opacity}
-              />
-            </mesh>,
-          );
-        }
-        return particles;
-      }, [])}
-    </ThreeCanvas>
+      {particles}
+    </group>
   );
 };

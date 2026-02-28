@@ -1,6 +1,5 @@
-import { ThreeCanvas } from "@remotion/three";
-import { useCurrentFrame, useVideoConfig } from "remotion";
-import { useMemo } from "react";
+import { useCurrentFrame } from "remotion";
+import { useState } from "react";
 import { MeshTransmissionMaterial } from "@react-three/drei";
 
 // Brand colors for spheres
@@ -24,8 +23,6 @@ const GlowingSphere: React.FC<GlowingSphereProps> = ({
   size,
   position,
 }) => {
-  useVideoConfig();
-
   // Deterministic pseudo-random function
   const deterministicRandom = (seed: number): number => {
     const x = Math.sin(seed * 12.9898) * 43758.5453;
@@ -33,33 +30,28 @@ const GlowingSphere: React.FC<GlowingSphereProps> = ({
   };
 
   // Animation parameters based on index
-  const { rotationSpeed, floatAmplitude, floatSpeed } = useMemo(() => {
+  const [{ rotationSpeed, floatAmplitude, floatSpeed }] = useState(() => {
     const seed = index * 7.13;
     return {
       rotationSpeed: 0.2 + deterministicRandom(seed) * 0.3,
       floatAmplitude: 0.2 + deterministicRandom(seed + 1) * 0.2,
       floatSpeed: 0.4 + deterministicRandom(seed + 2) * 0.3,
     };
-  }, [index]);
+  });
 
   // Animated position with floating motion
-  const animatedPosition = useMemo(() => {
-    const time = frame / 30;
-    const floatY = Math.sin(time * floatSpeed) * floatAmplitude;
-    const floatX = Math.cos(time * floatSpeed * 0.7) * floatAmplitude * 0.5;
-    return [position[0] + floatX, position[1] + floatY, position[2]] as [
-      number,
-      number,
-      number,
-    ];
-  }, [frame, position, floatAmplitude, floatSpeed]);
+  const time = frame / 30;
+  const floatY = Math.sin(time * floatSpeed) * floatAmplitude;
+  const floatX = Math.cos(time * floatSpeed * 0.7) * floatAmplitude * 0.5;
+  const animatedPosition: [number, number, number] = [
+    position[0] + floatX, 
+    position[1] + floatY, 
+    position[2]
+  ];
 
   // Rotation animation
-  const animatedRotation = useMemo(() => {
-    const time = frame / 30;
-    const rot = time * rotationSpeed;
-    return [rot * 0.5, rot, rot * 0.3] as [number, number, number];
-  }, [frame, rotationSpeed]);
+  const rot = time * rotationSpeed;
+  const animatedRotation: [number, number, number] = [rot * 0.5, rot, rot * 0.3];
 
   return (
     <group position={animatedPosition}>
@@ -104,34 +96,25 @@ const GlowingSphere: React.FC<GlowingSphereProps> = ({
 
 export const Scene07Background: React.FC = () => {
   const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
 
   // Sphere configuration
-  const spheres = useMemo(
-    () => [
-      {
-        index: 0,
-        color: SPHERE_COLORS.cyan,
-        size: 2.2,
-        position: [-3, 0, -8] as [number, number, number],
-      },
-      {
-        index: 1,
-        color: SPHERE_COLORS.orange,
-        size: 1.8,
-        position: [3, 0.5, -10] as [number, number, number],
-      },
-    ],
-    [],
-  );
+  const [spheres] = useState(() => [
+    {
+      index: 0,
+      color: SPHERE_COLORS.cyan,
+      size: 2.2,
+      position: [-3, 0, -8] as [number, number, number],
+    },
+    {
+      index: 1,
+      color: SPHERE_COLORS.orange,
+      size: 1.8,
+      position: [3, 0.5, -10] as [number, number, number],
+    },
+  ]);
 
   return (
-    <ThreeCanvas
-      linear
-      width={width}
-      height={height}
-      style={{ background: "#0a1628" }}
-    >
+    <group>
       {/* Fog for depth */}
       <fog attach="fog" args={["#0a1628", 8, 30]} />
 
@@ -174,6 +157,6 @@ export const Scene07Background: React.FC = () => {
           position={sphere.position}
         />
       ))}
-    </ThreeCanvas>
+    </group>
   );
 };

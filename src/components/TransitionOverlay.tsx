@@ -18,17 +18,22 @@ export const TransitionOverlay: React.FC<TransitionOverlayProps> = ({
 }) => {
   const frame = useCurrentFrame();
 
+  // fade-in: overlay goes from opaque → transparent (scene appears)
+  // fade-out: overlay goes from transparent → opaque (scene disappears)
   const isFadeIn = type === 'fade-in';
   
   const opacity = interpolate(
     frame,
     [startFrame, endFrame],
-    isFadeIn ? [0, 1] : [1, 0],
+    isFadeIn ? [1, 0] : [0, 1],
     {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
     }
   );
+
+  // Don't render at all when fully transparent
+  if (opacity < 0.01) return null;
 
   return (
     <div
@@ -44,7 +49,7 @@ export const TransitionOverlay: React.FC<TransitionOverlayProps> = ({
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        zIndex: 9999,
+        zIndex: 20,
       }}
     >
       {children}

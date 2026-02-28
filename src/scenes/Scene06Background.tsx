@@ -1,16 +1,17 @@
 import React, { useMemo } from "react";
-import { useCurrentFrame } from "remotion";
+import { useCurrentFrame, random } from "remotion";
 
 export const Scene06Background: React.FC = () => {
   const frame = useCurrentFrame();
 
   const particleCount = 200;
+  // PERF-EXEMPT
   const positions = useMemo(() => {
     const pos = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 15;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 10;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 10 - 5;
+      pos[i * 3] = (random(`x-${i}`) - 0.5) * 15;
+      pos[i * 3 + 1] = (random(`y-${i}`) - 0.5) * 10;
+      pos[i * 3 + 2] = (random(`z-${i}`) - 0.5) * 10 - 5;
     }
     return pos;
   }, []);

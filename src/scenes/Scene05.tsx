@@ -1,6 +1,5 @@
 import React from "react";
 import { useCurrentFrame, interpolate } from "remotion";
-import { Scene05Background } from "./Scene05Background";
 import { TransitionOverlay } from "../components/TransitionOverlay";
 
 interface Scene05Props {
@@ -52,13 +51,11 @@ export const Scene05: React.FC<Scene05Props> = ({
         width: 1920,
         height: 1080,
         position: "relative",
-        backgroundColor: "#0a1628",
+        backgroundColor: "transparent",
       }}
     >
-      {/* Layer 1: 3D Background */}
-      <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
-        <Scene05Background />
-      </div>
+      {/* Layer 1: 3D Background – handled by BackgroundDirector */}
+      <div style={{ position: "absolute", inset: 0, zIndex: 0 }} />
 
       {/* Layer 2: DOM Overlay */}
       <div

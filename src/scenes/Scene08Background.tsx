@@ -1,8 +1,6 @@
-import { ThreeCanvas } from "@remotion/three";
-import { useCurrentFrame, useVideoConfig } from "remotion";
-import { useMemo } from "react";
-import { Html } from "@react-three/drei";
-import * as THREE from "three";
+import { useCurrentFrame } from "remotion";
+import { useState } from "react";
+
 
 // Technology node data with layered structure
 const TECH_NODES = [
@@ -94,26 +92,22 @@ const TechNode: React.FC<NodeProps> = ({
   frame,
   startDelay,
 }) => {
-  useVideoConfig();
-
   // Sequential reveal animation - each layer reveals progressively
-  const revealProgress = useMemo(() => {
-    const frameDelay = startDelay + layer * 30; // 1 second delay per layer
-    if (frame < frameDelay) return 0;
-    return Math.min(1, (frame - frameDelay) / 30); // 1 second reveal
-  }, [frame, layer, startDelay]);
+  let revealProgress = 0;
+  const frameDelay = startDelay + layer * 30; // 1 second delay per layer
+  if (frame >= frameDelay) {
+    revealProgress = Math.min(1, (frame - frameDelay) / 30); // 1 second reveal
+  }
 
   // Subtle floating animation
-  const animatedPosition = useMemo(() => {
-    const time = frame / 30;
-    const floatY = Math.sin(time * 0.5 + layer) * 0.15;
-    const floatX = Math.cos(time * 0.3 + layer) * 0.1;
-    return [
-      basePosition[0] + floatX,
-      basePosition[1] + floatY,
-      basePosition[2],
-    ] as [number, number, number];
-  }, [frame, basePosition, layer]);
+  const time = frame / 30;
+  const floatY = Math.sin(time * 0.5 + layer) * 0.15;
+  const floatX = Math.cos(time * 0.3 + layer) * 0.1;
+  const animatedPosition: [number, number, number] = [
+    basePosition[0] + floatX,
+    basePosition[1] + floatY,
+    basePosition[2],
+  ];
 
   // Layer-specific colors
   const layerColors = ["#7ee787", "#58a6ff", "#d2a8ff", "#ffa657"];
@@ -143,32 +137,7 @@ const TechNode: React.FC<NodeProps> = ({
         />
       </mesh>
 
-      {/* Technology label */}
-      <Html
-        center
-        position={[0, -0.55, 0]}
-        style={{
-          opacity: revealProgress,
-          transition: "opacity 0.3s",
-          whiteSpace: "nowrap",
-        }}
-      >
-        <div
-          style={{
-            backgroundColor: "rgba(13, 17, 23, 0.85)",
-            padding: "4px 10px",
-            borderRadius: 4,
-            border: `1px solid ${nodeColor}60`,
-            fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-            fontSize: 11,
-            fontWeight: 600,
-            color: nodeColor,
-            textAlign: "center",
-          }}
-        >
-          {tech}
-        </div>
-      </Html>
+
     </group>
   );
 };
@@ -186,38 +155,34 @@ const Connection: React.FC<ConnectionProps> = ({
   frame,
   startDelay,
 }) => {
-  useVideoConfig();
-
   // Calculate animated particle position along the connection
-  const particleProgress = useMemo(() => {
-    const delayFrames = startDelay + 60; // Start after nodes are revealed
-    if (frame < delayFrames) return 0;
+  let particleProgress = 0;
+  const delayFrames = startDelay + 60; // Start after nodes are revealed
+  if (frame >= delayFrames) {
     const animFrame = (frame - delayFrames) % 60; // 2 second cycle
-    return animFrame / 60;
-  }, [frame, startDelay]);
+    particleProgress = animFrame / 60;
+  }
 
   // Interpolate particle position
-  const particlePosition = useMemo((): [number, number, number] => {
-    return [
-      from[0] + (to[0] - from[0]) * particleProgress,
-      from[1] + (to[1] - from[1]) * particleProgress,
-      from[2] + (to[2] - from[2]) * particleProgress,
-    ];
-  }, [from, to, particleProgress]);
+  const particlePosition: [number, number, number] = [
+    from[0] + (to[0] - from[0]) * particleProgress,
+    from[1] + (to[1] - from[1]) * particleProgress,
+    from[2] + (to[2] - from[2]) * particleProgress,
+  ];
 
   // Static line opacity (fades in after nodes)
-  const lineOpacity = useMemo(() => {
-    const fadeStart = startDelay + 90;
-    if (frame < fadeStart) return 0;
-    return Math.min(0.4, (frame - fadeStart) / 30);
-  }, [frame, startDelay]);
+  let lineOpacity = 0;
+  const fadeStart = startDelay + 90;
+  if (frame >= fadeStart) {
+    lineOpacity = Math.min(0.4, (frame - fadeStart) / 30);
+  }
 
   // Particle visibility
   const particleOpacity =
     particleProgress > 0 && particleProgress < 1 ? 0.9 : 0;
 
   // Calculate line transformation (position, rotation, length)
-  const lineTransform = useMemo(() => {
+  const [{ position: linePosition, rotation: lineRotation, length: lineLength }] = useState(() => {
     const dx = to[0] - from[0];
     const dy = to[1] - from[1];
     const dz = to[2] - from[2];
@@ -232,13 +197,13 @@ const Connection: React.FC<ConnectionProps> = ({
       rotation: [0, rotationY, -rotationZ] as [number, number, number],
       length,
     };
-  }, [from, to]);
+  });
 
   return (
     <group>
       {/* Static connection line using cylinder */}
-      <mesh position={lineTransform.position} rotation={lineTransform.rotation}>
-        <cylinderGeometry args={[0.02, 0.02, lineTransform.length, 8]} />
+      <mesh position={linePosition} rotation={lineRotation}>
+        <cylinderGeometry args={[0.02, 0.02, lineLength, 8]} />
         <meshBasicMaterial
           color="#58a6ff"
           transparent
@@ -271,24 +236,18 @@ const Connection: React.FC<ConnectionProps> = ({
 
 export const Scene08Background: React.FC = () => {
   const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
 
   // Create node lookup for connections
-  const nodeLookup = useMemo(() => {
+  const [nodeLookup] = useState(() => {
     const lookup: Record<string, [number, number, number]> = {};
     TECH_NODES.forEach((node) => {
       lookup[node.id] = node.position;
     });
     return lookup;
-  }, []);
+  });
 
   return (
-    <ThreeCanvas
-      linear
-      width={width}
-      height={height}
-      style={{ background: "#0d1117" }}
-    >
+    <group>
       {/* Fog for depth */}
       <fog attach="fog" args={["#0d1117", 8, 25]} />
 
@@ -331,6 +290,6 @@ export const Scene08Background: React.FC = () => {
           />
         );
       })}
-    </ThreeCanvas>
+    </group>
   );
 };

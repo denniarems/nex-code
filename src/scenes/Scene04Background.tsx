@@ -1,8 +1,7 @@
-import { ThreeCanvas } from "@remotion/three";
-import { useCurrentFrame, useVideoConfig } from "remotion";
+import { useCurrentFrame } from "remotion";
 import { useMemo } from "react";
 // Note: THREE is imported for type safety but we use primitives from @react-three/drei
-import { MeshTransmissionMaterial } from "@react-three/drei";
+import { PerspectiveCamera, MeshTransmissionMaterial } from "@react-three/drei";
 
 const CRYSTAL_COUNT = 7;
 const ORBIT_RADIUS = 3;
@@ -26,8 +25,8 @@ const Crystal: React.FC<CrystalProps> = ({
   isCenter = false,
 }) => {
   // Video config - used for scene dimensions
-  useVideoConfig();
 
+  // PERF-EXEMPT
   const { position, rotationSpeed, scale, orbitOffset } = useMemo(() => {
     const seed = index * 3.14;
 
@@ -47,39 +46,27 @@ const Crystal: React.FC<CrystalProps> = ({
   }, [index, isCenter]);
 
   // Orbiting motion calculation
-  const animatedPosition = useMemo(() => {
-    const time = frame / 30;
-
-    if (isCenter) {
-      // Center crystal has subtle floating motion
-      const floatY = Math.sin(time * 0.5) * 0.3;
-      const floatZ = Math.cos(time * 0.3) * 0.2;
-      return [position[0], position[1] + floatY, position[2] + floatZ] as [
-        number,
-        number,
-        number,
-      ];
-    }
-
+  const time = frame / 30;
+  
+  let animatedPosition: [number, number, number];
+  if (isCenter) {
+    // Center crystal has subtle floating motion
+    const floatY = Math.sin(time * 0.5) * 0.3;
+    const floatZ = Math.cos(time * 0.3) * 0.2;
+    animatedPosition = [position[0], position[1] + floatY, position[2] + floatZ];
+  } else {
     // Orbiting crystals
     const angle = time * ORBIT_SPEED + orbitOffset;
     const orbitX = Math.cos(angle) * ORBIT_RADIUS;
     const orbitY = Math.sin(angle * 0.7) * ORBIT_RADIUS * 0.4; // Slight vertical variation
     const orbitZ = Math.sin(angle) * ORBIT_RADIUS * 0.5 - 6;
 
-    return [position[0] + orbitX, position[1] + orbitY, orbitZ] as [
-      number,
-      number,
-      number,
-    ];
-  }, [frame, isCenter, position, orbitOffset]);
+    animatedPosition = [position[0] + orbitX, position[1] + orbitY, orbitZ];
+  }
 
   // Rotation animation
-  const animatedRotation = useMemo(() => {
-    const time = frame / 30;
-    const rot = time * rotationSpeed;
-    return [rot * 0.5, rot, rot * 0.3] as [number, number, number];
-  }, [frame, rotationSpeed]);
+  const rot = time * rotationSpeed;
+  const animatedRotation: [number, number, number] = [rot * 0.5, rot, rot * 0.3];
 
   // Glowing edge effect via emissive material
   return (
@@ -110,20 +97,13 @@ const Crystal: React.FC<CrystalProps> = ({
 
 export const Scene04Background: React.FC = () => {
   const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
 
-  // Generate crystal indices
-  const crystalIndices = useMemo(() => {
-    return Array.from({ length: CRYSTAL_COUNT }, (_, i) => i);
-  }, []);
+  // Generate crystal indices (cheap inline array)
+  const crystalIndices = Array.from({ length: CRYSTAL_COUNT }, (_, i) => i);
 
   return (
-    <ThreeCanvas
-      linear
-      width={width}
-      height={height}
-      style={{ background: "#0a1628" }}
-    >
+    <group>
+      <PerspectiveCamera makeDefault position={[0, 0, 10]} fov={45} />
       {/* Fog for depth */}
       <fog attach="fog" args={["#0a1628", 10, 35]} />
 
@@ -144,6 +124,6 @@ export const Scene04Background: React.FC = () => {
       {crystalIndices.slice(1).map((index) => (
         <Crystal key={index + 1} index={index + 1} frame={frame} />
       ))}
-    </ThreeCanvas>
+    </group>
   );
 };

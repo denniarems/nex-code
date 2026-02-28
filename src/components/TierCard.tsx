@@ -1,6 +1,5 @@
 import React from 'react';
 import { Check } from 'lucide-react';
-import { C } from '../tokens';
 
 interface TierCardProps {
   name: string;

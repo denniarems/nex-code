@@ -1,6 +1,5 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { Scene03Background } from "./Scene03Background";
 import { TransitionOverlay } from "../components/TransitionOverlay";
 import { useSpringScale } from "../hooks/useDeterministic";
 
@@ -48,13 +47,11 @@ export const Scene03: React.FC<Scene03Props> = ({
         width: 1920,
         height: 1080,
         position: "relative",
-        backgroundColor: "#0a1628",
+        backgroundColor: "transparent",
       }}
     >
-      {/* Layer 1: 3D Background */}
-      <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
-        <Scene03Background />
-      </div>
+      {/* Layer 1: 3D Background – handled by BackgroundDirector */}
+      <div style={{ position: "absolute", inset: 0, zIndex: 0 }} />
 
       {/* Layer 2: DOM Overlay */}
       <div

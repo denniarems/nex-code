@@ -1,6 +1,8 @@
 import React from "react";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
+import { ThreeCanvas } from "@remotion/three";
+import { BackgroundDirector } from "../BackgroundDirector";
 import { Scene01 } from "../scenes/Scene01";
 import { Scene02 } from "../scenes/Scene02";
 import { Scene03 } from "../scenes/Scene03";
@@ -24,8 +26,21 @@ export const MainComposition: React.FC = () => {
         backgroundColor: "#000000",
       }}
     >
-      {/* Use TransitionSeries to sequence scenes with transitions */}
-      <TransitionSeries>
+      {/* Global 3D Renderer (Z-Index 0) */}
+      <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
+        <ThreeCanvas
+          linear
+          width={1920}
+          height={1080}
+          style={{ background: "transparent" }}
+        >
+          <BackgroundDirector />
+        </ThreeCanvas>
+      </div>
+
+      {/* 2D DOM Overlay Sequence (Z-Index 10) */}
+      <div style={{ position: "absolute", inset: 0, zIndex: 10 }}>
+        <TransitionSeries>
         {/* Scene 01: Cover */}
         <TransitionSeries.Sequence durationInFrames={SCENE_DURATION}>
           <Scene01 startFrame={0} duration={SCENE_DURATION} />
@@ -108,6 +123,7 @@ export const MainComposition: React.FC = () => {
           <Scene08 startFrame={0} duration={SCENE_DURATION} />
         </TransitionSeries.Sequence>
       </TransitionSeries>
+      </div>
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { JSX, useMemo } from "react";
+import React, { JSX, useState } from "react";
 import { roundedRect } from "./helpers/rounded-rectangle";
 
 type Props = {
@@ -18,21 +18,15 @@ export const RoundedBox: React.FC<Props> = ({
   depth,
   ...otherProps
 }) => {
-  const shape = useMemo(
-    () => roundedRect({ width, height, radius }),
-    [height, radius, width],
-  );
+  const [shape] = useState(() => roundedRect({ width, height, radius }));
 
-  const params = useMemo(
-    () => ({
-      depth,
-      bevelEnabled: true,
-      bevelSize: 0,
-      bevelThickness: 0,
-      curveSegments,
-    }),
-    [curveSegments, depth],
-  );
+  const [params] = useState(() => ({
+    depth,
+    bevelEnabled: true,
+    bevelSize: 0,
+    bevelThickness: 0,
+    curveSegments,
+  }));
 
   return (
     <mesh {...otherProps}>

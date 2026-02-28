@@ -1,6 +1,5 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { Scene08Background } from "./Scene08Background";
 import { TransitionOverlay } from "../components/TransitionOverlay";
 
 interface Scene08Props {
@@ -30,12 +29,71 @@ export const Scene08: React.FC<Scene08Props> = ({
         width: 1920,
         height: 1080,
         position: "relative",
-        backgroundColor: "#0d1117",
+        backgroundColor: "transparent",
       }}
     >
       {/* Layer 1: 3D Background */}
       <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
-        <Scene08Background />
+        {/* Rendered by BackgroundDirector in MainComposition */}
+      </div>
+
+      {/* Layer 1.5: Node Labels (Moved from 3D to 2D DOM) */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          zIndex: 5,
+          pointerEvents: "none",
+        }}
+      >
+        {[
+          // Layer 1: Input (top)
+          { label: "Kong", color: "#7ee787", x: "50%", y: "25%", delay: 15 },
+          { label: "Kafka", color: "#7ee787", x: "25%", y: "25%", delay: 15 },
+          // Layer 2: Processing (middle-top)
+          { label: "PyTorch", color: "#58a6ff", x: "33%", y: "42%", delay: 45 },
+          { label: "Spark", color: "#58a6ff", x: "66%", y: "42%", delay: 45 },
+          // Layer 3: Storage (middle-bottom)
+          { label: "Pinecone", color: "#d2a8ff", x: "38%", y: "65%", delay: 75 },
+          { label: "S3", color: "#d2a8ff", x: "62%", y: "65%", delay: 75 },
+          // Layer 4: Output (bottom)
+          { label: "GraphQL", color: "#ffa657", x: "50%", y: "82%", delay: 105 },
+        ].map((node, i) => {
+          // Reveal animation matching the 3D nodes
+          const frameDelay = node.delay;
+          let revealProgress = 0;
+          if (frame >= frameDelay) {
+            revealProgress = Math.min(1, (frame - frameDelay) / 30);
+          }
+
+          if (revealProgress === 0) return null;
+
+          return (
+            <div
+              key={i}
+              style={{
+                position: "absolute",
+                left: node.x,
+                top: node.y,
+                transform: "translate(-50%, -50%)",
+                backgroundColor: "rgba(13, 17, 23, 0.85)",
+                padding: "4px 10px",
+                borderRadius: 4,
+                border: `1px solid ${node.color}60`,
+                fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+                fontSize: 16,
+                fontWeight: 600,
+                color: node.color,
+                textAlign: "center",
+                opacity: revealProgress,
+                transition: "opacity 0.3s",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {node.label}
+            </div>
+          );
+        })}
       </div>
 
       {/* Layer 2: DOM Overlay */}

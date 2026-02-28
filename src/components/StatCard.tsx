@@ -1,6 +1,5 @@
 import React from 'react';
 import * as Icons from 'lucide-react';
-import { C } from '../tokens';
 
 interface StatCardProps {
   stat: string;

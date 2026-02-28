@@ -1,5 +1,4 @@
-import { ThreeCanvas } from "@remotion/three";
-import { useCurrentFrame, useVideoConfig } from "remotion";
+import { useCurrentFrame } from "remotion";
 import { useMemo } from "react";
 import * as THREE from "three";
 
@@ -18,8 +17,8 @@ const Shard: React.FC<{ index: number; frame: number }> = ({
   frame,
 }) => {
   // Video config - used for scene dimensions
-  useVideoConfig();
 
+  // PERF-EXEMPT
   const { position, rotation, scale, geometry } = useMemo(() => {
     const seed = index * 7.31;
 
@@ -55,31 +54,24 @@ const Shard: React.FC<{ index: number; frame: number }> = ({
   }, [index]);
 
   // Slow cinematic drift animation
-  const driftOffset = useMemo(() => {
-    return index * 0.1;
-  }, [index]);
+  const driftOffset = index * 0.1;
 
-  const animatedPosition = useMemo(() => {
-    const time = frame / 30;
-    const driftX = Math.sin(time * 0.3 + driftOffset) * 0.5;
-    const driftY = Math.cos(time * 0.2 + driftOffset) * 0.3;
-    const driftZ = Math.sin(time * 0.15 + driftOffset) * 0.4;
-    return [
-      position[0] + driftX,
-      position[1] + driftY,
-      position[2] + driftZ,
-    ] as [number, number, number];
-  }, [frame, position, driftOffset]);
+  const time = frame / 30;
+  const driftX = Math.sin(time * 0.3 + driftOffset) * 0.5;
+  const driftY = Math.cos(time * 0.2 + driftOffset) * 0.3;
+  const driftZ = Math.sin(time * 0.15 + driftOffset) * 0.4;
+  const animatedPosition: [number, number, number] = [
+    position[0] + driftX,
+    position[1] + driftY,
+    position[2] + driftZ,
+  ];
 
   // Subtle rotation animation
-  const animatedRotation = useMemo(() => {
-    const time = frame / 30;
-    return [
-      rotation[0] + time * 0.05 * ((index % 3) + 1),
-      rotation[1] + time * 0.03 * ((index % 5) + 1),
-      rotation[2] + time * 0.02 * ((index % 4) + 1),
-    ] as [number, number, number];
-  }, [frame, rotation, index]);
+  const animatedRotation: [number, number, number] = [
+    rotation[0] + time * 0.05 * ((index % 3) + 1),
+    rotation[1] + time * 0.03 * ((index % 5) + 1),
+    rotation[2] + time * 0.02 * ((index % 4) + 1),
+  ];
 
   // Matte material - slightly less reflective to emphasize tension
   // Using a blue-gray tone consistent with brand
@@ -98,20 +90,12 @@ const Shard: React.FC<{ index: number; frame: number }> = ({
 
 export const Scene03Background: React.FC = () => {
   const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
 
-  // Generate shard indices
-  const shardIndices = useMemo(() => {
-    return Array.from({ length: SHARD_COUNT }, (_, i) => i);
-  }, []);
+  // Generate shard indices (inlined as it is trivial)
+  const shardIndices = Array.from({ length: SHARD_COUNT }, (_, i) => i);
 
   return (
-    <ThreeCanvas
-      linear
-      width={width}
-      height={height}
-      style={{ background: "#0a1628" }}
-    >
+    <group>
       {/* Fog for atmosphere - blue/cyan brand-consistent color */}
       <fog attach="fog" args={["#0a1628", 5, 25]} />
 
@@ -124,6 +108,6 @@ export const Scene03Background: React.FC = () => {
       {shardIndices.map((index) => (
         <Shard key={index} index={index} frame={frame} />
       ))}
-    </ThreeCanvas>
+    </group>
   );
 };

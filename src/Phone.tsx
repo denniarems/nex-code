@@ -1,8 +1,8 @@
 import { useThree } from "@react-three/fiber";
 import { Video } from "@remotion/media";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { CanvasTexture, Texture } from "three";
+import { CanvasTexture } from "three";
 import { MediabunnyMetadata } from "./helpers/get-media-metadata";
 import {
   CAMERA_DISTANCE,
@@ -67,17 +67,11 @@ export const Phone: React.FC<{
   const translateY = interpolate(entranceAnimation, [0, 1], [-4, 0]);
 
   // Calculate a rounded rectangle for the phone screen
-  const screenGeometry = useMemo(() => {
-    return roundedRect({
-      width: phoneLayout.screen.width,
-      height: phoneLayout.screen.height,
-      radius: phoneLayout.screen.radius,
-    });
-  }, [
-    phoneLayout.screen.height,
-    phoneLayout.screen.radius,
-    phoneLayout.screen.width,
-  ]);
+  const [screenGeometry] = useState(() => roundedRect({
+    width: phoneLayout.screen.width,
+    height: phoneLayout.screen.height,
+    radius: phoneLayout.screen.radius,
+  }));
 
   const [canvasTexture] = useState(() => {
     return new OffscreenCanvas(
@@ -94,23 +88,31 @@ export const Phone: React.FC<{
     return context;
   });
 
-  const [texture] = useState<Texture>(() => {
+  // PERF-EXEMPT
+  const texture = useMemo(() => {
     const tex = new CanvasTexture(canvasTexture);
     tex.repeat.y = 1 / phoneLayout.screen.height;
     tex.repeat.x = 1 / phoneLayout.screen.width;
     return tex;
-  });
+  }, [canvasTexture, phoneLayout.screen.height, phoneLayout.screen.width]);
 
   const { invalidate } = useThree();
 
-  const onVideoFrame = useCallback(
-    (frame: CanvasImageSource) => {
-      context.drawImage(frame, 0, 0);
-      texture.needsUpdate = true;
-      invalidate();
-    },
-    [context, texture, invalidate],
-  );
+  const onVideoFrameRef = useRef((frame: CanvasImageSource) => {
+    context.drawImage(frame, 0, 0);
+    texture.needsUpdate = true;
+    invalidate();
+  });
+  
+  onVideoFrameRef.current = (frame: CanvasImageSource) => {
+    context.drawImage(frame, 0, 0);
+    texture.needsUpdate = true;
+    invalidate();
+  };
+
+  const onVideoFrame = (frame: CanvasImageSource) => {
+    onVideoFrameRef.current(frame);
+  };
 
   return (
     <group
