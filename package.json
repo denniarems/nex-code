@@ -6,6 +6,7 @@
   "license": "UNLICENSED",
   "private": true,
   "dependencies": {
+    "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "9.2.0",
     "@remotion/animated-emoji": "4.0.429",
     "@remotion/animation-utils": "4.0.429",

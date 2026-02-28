@@ -1,6 +1,7 @@
 {
   "experimental": {
-    "enableAgents": true
+    "enableAgents": true,
+    "plan": true
   },
   "hooks": {
     "SessionStart": [
@@ -27,5 +28,6 @@
   "statusLine": {
     "type": "command",
     "command": "node .gemini/hooks/gsd-statusline.js"
-  }
+  },
+  "mcpServers": {}
 }
